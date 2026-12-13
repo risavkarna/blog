@@ -1,4 +1,12 @@
-## Time - I
+---
+title: "Time - I"
+datePublished: 2020-03-14T22:55:17.434Z
+cuid: ck7s7kc7300kkzns159cjt4mx
+slug: time-i
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1584226511268/gJNHnOc1-.jpeg
+tags: computer-science, time, philosophy-of-science
+
+---
 
 # The Unreality of Time
 
