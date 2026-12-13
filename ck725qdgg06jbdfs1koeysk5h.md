@@ -1,4 +1,11 @@
-## Amusing our Devs to Death - I
+---
+title: "Amusing our Devs to Death - I"
+datePublished: 2020-02-25T17:21:59.196Z
+cuid: ck725qdgg06jbdfs1koeysk5h
+slug: amusing-our-devs-to-death-i
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1582651193540/9JICxBX16.jpeg
+
+---
 
 # A Recipe for Making a Developer
 
