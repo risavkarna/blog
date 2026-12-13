@@ -1,4 +1,12 @@
-## WW II and WW Covid: Diffs and Parallels
+---
+title: "WW II and WW Covid: Diffs and Parallels"
+datePublished: 2020-09-18T04:10:57.919Z
+cuid: ckf7q6lkn00wj6ds16h973ylz
+slug: ww-ii-and-ww-covid-diffs-and-parallels
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1600402247386/Qw9aELMS4.png
+tags: reflections, op-ed
+
+---
 
 We have a global war against the allied forces of COVID-19, Climate Change, and Jingoistic Conflicts. However, this is not the first time we have found ourselves in a global war and ** - if we survive this one - ** it is not going to be our last. 
 
