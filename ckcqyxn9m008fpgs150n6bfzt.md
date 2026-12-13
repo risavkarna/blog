@@ -1,4 +1,11 @@
-## Socioware Specs: High Hopes
+---
+title: "Socioware Specs: High Hopes"
+datePublished: 2020-07-18T01:24:27.270Z
+cuid: ckcqyxn9m008fpgs150n6bfzt
+slug: socioware-specs-high-hopes
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1595035453358/ktj9k--Ws.png
+
+---
 
 ## a. Bottoms Up
 
