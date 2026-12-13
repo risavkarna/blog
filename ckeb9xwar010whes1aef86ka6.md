@@ -1,4 +1,11 @@
-## prox-e
+---
+title: "prox-e"
+datePublished: 2020-08-26T11:07:40.413Z
+cuid: ckeb9xwar010whes1aef86ka6
+slug: prox-e
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1598440165955/Yn2K9s5CC.png
+
+---
 
 `prox-e` provides simple REST APIs and dashboard to showcase CST's core functionalities &
 a simple dashboard to demonstrate what the system and the APIs above can do.
