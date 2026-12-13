@@ -1,4 +1,11 @@
-## Mastery isn't the problem, Slavery is
+---
+title: "Mastery isn't the problem, Slavery is"
+datePublished: 2020-07-16T09:00:04.256Z
+cuid: ckcokbvae001or3s1fw635pps
+slug: mastery-isnt-the-problem-slavery-is
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1594890000475/j72aU0pHh.png
+
+---
 
 # Why Git repository providers needn't rename `master`
 
