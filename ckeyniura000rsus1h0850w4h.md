@@ -1,4 +1,11 @@
-## Reintroducing nep.work
+---
+title: "Reintroducing nep.work"
+datePublished: 2020-09-11T19:46:35.207Z
+cuid: ckeyniura000rsus1h0850w4h
+slug: reintroducing-nepwork
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1599843422308/Hj6nrcRDW.png
+
+---
 
 > nep.work in a nutshell
 
