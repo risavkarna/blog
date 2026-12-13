@@ -3,10 +3,10 @@ title: "Pens Without Erasers"
 datePublished: 2026-12-13T12:44:07.476Z
 cuid: cmxlu56tp000007kzadeo4ekv
 slug: pens
+cover: https://cdn.hashnode.com/uploads/covers/5e12c7f4490269cb3022a50c/88c2b59b-c19b-4f74-9bda-800fb30c4206.png
 
 ---
 
-# 
 We learn to write with pencils and erasers, and we grow up to find that pens without erasers are fine. As a civilization, I think we are growing up towards immutable records.
 
 [Part 1](https://risav.dev/databases) of this series followed my data work from array tiles in Bremen to category-theoretic databases, and it ended on a line I had borrowed from Pat Helland about accountants who keep their books without erasers. This part follows that line from reads into writes. Part 1 asked which facts need coordination. Here I ask which writes need it, what a ledger written in pen does to deletes, counters and corrections, and who has to sign when something has to be ruled out for good.
