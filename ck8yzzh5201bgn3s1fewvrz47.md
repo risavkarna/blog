@@ -1,4 +1,11 @@
-## Thoughts on Covidiocracy
+---
+title: "Thoughts on Covidiocracy"
+datePublished: 2020-04-13T21:37:12.323Z
+cuid: ck8yzzh5201bgn3s1fewvrz47
+slug: thoughts-on-covidiocracy
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1586813668773/mo9D4r8vq.png
+
+---
 
 > Cover Illustration is from  [XKCD#2278](https://xkcd.com/2278/) 
 
