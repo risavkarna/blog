@@ -1,4 +1,11 @@
-## Wau Ϝ Wow
+---
+title: "Wau Ϝ Wow"
+datePublished: 2020-02-22T17:03:59.593Z
+cuid: ck6xurofg05f3d9s14lkt2m7g
+slug: wau-wow
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1582392826958/qNiD-olrN.jpeg
+
+---
 
 ```bash
 
