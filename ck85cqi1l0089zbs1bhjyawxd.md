@@ -1,4 +1,12 @@
-## COVID-19 Simulation for Nepal: A Call for Collaboration
+---
+title: "COVID-19 Simulation for Nepal: A Call for Collaboration"
+datePublished: 2020-03-24T03:41:03.311Z
+cuid: ck85cqi1l0089zbs1bhjyawxd
+slug: covid-19-simulation-for-nepal-a-call-for-collaboration
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1585021259082/AjGVQ-pNK.jpeg
+tags: ai, data-analysis
+
+---
 
 
 > **Update: We are pleased to announce that we have received an award from the COVID-19 HPC Consortium, an effort lead by USA's White House Office of Science and Technology Policy, the U.S. Department of Energy and IBM to bring together computing resources from different tech industry leaders so that it will accelerate the global fight against COVID-19. As a part of this platform, we will be coordinating with the resource providers working with our group on this research project and providing regular updates on our progress. You can find more information about our team and research on our website [covidsim.team](https://www.covidsim.team/).**
