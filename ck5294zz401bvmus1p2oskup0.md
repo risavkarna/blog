@@ -1,4 +1,11 @@
-## Introducing nep.work
+---
+title: "Introducing nep.work"
+datePublished: 2020-01-01T00:15:00.000Z
+cuid: ck5294zz401bvmus1p2oskup0
+slug: introducing-nepwork
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1579581210066/gYnkt-HdB.jpeg
+
+---
 
 # nep.work in a nutshell
 
