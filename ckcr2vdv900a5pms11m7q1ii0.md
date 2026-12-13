@@ -1,4 +1,11 @@
-## The Couch & The Potato
+---
+title: "The Couch & The Potato"
+datePublished: 2020-07-18T03:14:40.243Z
+cuid: ckcr2vdv900a5pms11m7q1ii0
+slug: the-couch-and-the-potato
+cover: https://cdn.hashnode.com/res/hashnode/image/upload/v1595042075931/4hZDfDuPT.png
+
+---
 
 ## The Couch Potato
 
