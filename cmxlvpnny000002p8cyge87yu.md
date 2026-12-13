@@ -1,5 +1,7 @@
 ---
 title: "Tables in Ink, Data in Tiles"
+seoTitle: "Tables in Ink, Data in Tiles: SQL, Semirings and Arrays"
+seoDescription: "Append-only SQL tables converge, and weighted relations turn into arrays. Z-sets, tiles, snapshots and the constraints that still need a signer."
 datePublished: 2026-12-13T13:28:01.980Z
 cuid: cmxlvpnny000002p8cyge87yu
 slug: db
@@ -134,15 +136,15 @@ Going deeper, Hellerstein's *Complete CALM* (arXiv 2602.09435, CIDR 2027) states
 
 ## References
 
-Abo Khamis, M., Ngo, H. Q. and Rudra, A. FAQ: Questions Asked Frequently. PODS 2016. https://arxiv.org/abs/1504.04044
+Abo Khamis, M., Ngo, H. Q. and Rudra, A. FAQ: Questions Asked Frequently. PODS 2016. <https://arxiv.org/abs/1504.04044>
 
 Alvaro, P., Conway, N., Hellerstein, J. M. and Marczak, W. R. Consistency Analysis in Bloom: a CALM and Collected Approach. CIDR 2011.
 
-Bailis, P., Fekete, A., Franklin, M. J., Ghodsi, A., Hellerstein, J. M. and Stoica, I. Coordination Avoidance in Database Systems. PVLDB 8(3), 2015. https://arxiv.org/abs/1402.2237
+Bailis, P., Fekete, A., Franklin, M. J., Ghodsi, A., Hellerstein, J. M. and Stoica, I. Coordination Avoidance in Database Systems. PVLDB 8(3), 2015. <https://arxiv.org/abs/1402.2237>
 
 Baumann, P. A Database Array Algebra for Spatio-Temporal Data and Beyond. NGITS 1999. (verify)
 
-Budiu, M., Chajed, T., McSherry, F., Ryzhyk, L. and Tannen, V. DBSP: Automatic Incremental View Maintenance for Rich Query Languages. PVLDB 16(7), 2023, 1601–1614. https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf
+Budiu, M., Chajed, T., McSherry, F., Ryzhyk, L. and Tannen, V. DBSP: Automatic Incremental View Maintenance for Rich Query Languages. PVLDB 16(7), 2023, 1601–1614. <https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf>
 
 Green, T. J., Karvounarakis, G. and Tannen, V. Provenance Semirings. PODS 2007.
 
@@ -152,22 +154,22 @@ Hellerstein, J. M. Complete CALM. arXiv 2602.09435, v6, 1 December 2026, to appe
 
 Hellerstein, J. M. and Alvaro, P. Keeping CALM: When Distributed Consistency Is Easy. Communications of the ACM 63(9), 2020.
 
-Hutchison, D., Howe, B. and Suciu, D. LaraDB: A Minimalist Kernel for Linear and Relational Algebra Computation. BeyondMR 2017. https://arxiv.org/abs/1703.07342
+Hutchison, D., Howe, B. and Suciu, D. LaraDB: A Minimalist Kernel for Linear and Relational Algebra Computation. BeyondMR 2017. <https://arxiv.org/abs/1703.07342>
 
 Hutchison, D., Howe, B. and Suciu, D. Lara: A Key-Value Algebra underlying Arrays and Relations. arXiv 1604.03607, 2016.
 
-Apache Iceberg. Reliability. https://iceberg.apache.org/docs/1.7.2/reliability
+Apache Iceberg. Reliability. <https://iceberg.apache.org/docs/1.7.2/reliability>
 
-Icechunk README. https://github.com/earth-mover/icechunk (verify)
+Icechunk README. <https://github.com/earth-mover/icechunk> (verify)
 
-ISO/IEC 9075-15:2019, Information technology, Database languages, SQL, Part 15: Multi-dimensional arrays (SQL/MDA). https://www.iso.org/standard/67382.html
+ISO/IEC 9075-15:2019, Information technology, Database languages, SQL, Part 15: Multi-dimensional arrays (SQL/MDA). <https://www.iso.org/standard/67382.html>
 
-Joglekar, M., Puttagunta, R. and Ré, C. AJAR: Aggregations and Joins over Annotated Relations. PODS 2016. https://arxiv.org/abs/1508.07532
+Joglekar, M., Puttagunta, R. and Ré, C. AJAR: Aggregations and Joins over Annotated Relations. PODS 2016. <https://arxiv.org/abs/1508.07532>
 
 Kepner, J. and Jananthan, H. Mathematics of Big Data: Spreadsheets, Databases, Matrices, and Graphs. MIT Press, 2018.
 
 Moon, B., Jagadish, H. V., Faloutsos, C. and Saltz, J. H. Analysis of the Clustering Properties of the Hilbert Space-Filling Curve. IEEE Transactions on Knowledge and Data Engineering 13(1), 2001.
 
-TileDB. Fragments. https://documentation.cloud.tiledb.com/academy/structure/arrays/foundation/key-concepts/storage/fragments/index.html
+TileDB. Fragments. <https://documentation.cloud.tiledb.com/academy/structure/arrays/foundation/key-concepts/storage/fragments/index.html>
 
 Whittaker, M. and Hellerstein, J. M. Interactive Checks for Coordination Avoidance. PVLDB 12(1), 2018.
