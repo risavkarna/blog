@@ -8,7 +8,7 @@ tags: distributed-systems, distributed-databases, elections, formal-methods, bis
 
 ---
 
-# Two `vt` CLIs, one complete election
+# A new`vt`CLI with a different take on consensus
 
 When a group runs an election without a central clerk holding the ledger, the facts it depends on split in two. Some facts ask only for records to exist: a voter registered, a keyholder published a share, a ballot was cast. Anyone holding those records can settle them in any order, and no later message can take them back. Other facts ask for an absence: the roll is complete, the polls have closed, no second ballot was counted for the same voter, no objection remains open. No party can settle an absence from its own log alone, however diligently it reads, because the missing record might simply be in flight.
 
