@@ -22,7 +22,7 @@ VoteTorrent has two `vt` CLI implementations in this post. Upstream `vt` (gotcho
 
 The two are held to a bisimulation: the same seeded script of verb calls runs through both, each over its own loopback setup, and the answers are compared after every call once normalised. Normalisation removes what neither side chooses, such as random ids and bookkeeping times, while sync and pool timers inside a run stay silent. Any difference that survives normalisation goes into a deviation register with its kind and with what the checker compares instead; a difference with no row in the register counts as a bug in `risav.dev vt CLI`. The upstream answers behind the comparison were recorded at one pinned commit (`a8b3835`) in a transcript that names the full commit, the normaliser version and a hash of every script, and replay refuses anything else.
 
-This post times complete election runs on both implementations. Upstream numbers are reported traces from VoteTorrent's own status deck (14 December) and its 10 December baseline, labelled reported where they appear. I measured the `risav.dev vt CLI` numbers on 15 December 2026 on the development laptop, with the commands in each row. The harnesses differ in shape, and each table row says what ran.
+This post times complete election runs on both implementations. Upstream numbers are reported traces from VoteTorrent's own 14 December and 10 December baselines, labelled reported where they appear. I measured the `risav.dev vt CLI` numbers on 15 December 2026 on the development laptop, with the commands in each row. The harnesses differ in shape, and each table row says what ran.
 
 ## The papers behind this
 
