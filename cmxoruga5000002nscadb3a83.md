@@ -68,7 +68,7 @@ The bridge stack is about 1.7 times slower on the work itself, and the daemon wa
 | Courier send, 1 KB, sequential | 0.0043 ms (in-process hub) | 0.69 ms (libp2p) | about 160x per send, tiny in absolute terms |
 | End to end through the CLI | 2.2 s | 3.0 s | includes about 0.5 s of `tsx` startup on both |
 
-The stacks differ underneath: SQLite append-only tables behind `penGuard` plus the loopback TCP relay on the default side, against Quereus tables (SQLite-backed per peer) plus a libp2p node per daemon on the bridge side. Everything above the boxes is the same code: same verbs, same door validation, same signing.
+The stacks differ underneath: SQLite append-only tables behind `penGuard` plus the loopback TCP relay on the default side, against Quereus tables (SQLite-backed per peer) plus a libp2p node per daemon on the bridge side. Everything above the boxes is the same code: same verbs, door validation, signing.
 
 | Run | What it is | Wall time | Notes |
 | --- | --- | --- | --- |
