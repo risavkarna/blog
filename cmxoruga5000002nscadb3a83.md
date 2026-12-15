@@ -54,6 +54,22 @@ In an election rehearsal, most of the wall time is the election timeline itself:
 
 The two daemon walls are 2.0 s apart because both runs wait on the same scripted timeline (the last pause alone floors a run at about 670 s), so they hide the per-step cost. Reading the per-step cost requires running the 66-step election script in-process, stripped of separate processes and transport waits: 1.38 s median `run()` time on the bridge stack against 0.83 s (memory storage) and 0.82 s (SQLite), fresh store per run, median of 3, process startup excluded. Per send, the libp2p bridge courier measured 0.69 ms for a 1 KB body against 0.0043 ms for the in-process hub (200 sequential sends). On the work itself, the bridge stack pays about 1.7 times per step, all of it in box calls into Quereus.
 
+## Comparing the two stacks
+
+The bridge stack is about 1.7 times slower on the work itself, and the daemon wall clock almost completely hides that, because both runs spend about 670 of their 672 seconds waiting on the same scripted election timeline.
+
+| Measurement | Default stack | Bridge (Sereus) stack | Difference |
+| --- | --- | --- | --- |
+| Daemon election wall (`pooled`, 99 steps) | 671.8 s | 673.8 s | +2.0 s (+0.3%) |
+| In-process election, median `run()` (66 steps) | 0.83 s memory, 0.82 s SQLite | 1.38 s | +66% (about 1.7x per step) |
+| Slowest verb group, DKG | 346-349 ms total | 554 ms | about 1.6x |
+| Approve steps | 83-85 ms | 152 ms | about 1.8x |
+| Register steps | 54 ms | 103 ms | about 1.9x |
+| Courier send, 1 KB, sequential | 0.0043 ms (in-process hub) | 0.69 ms (libp2p) | about 160x per send, tiny in absolute terms |
+| End to end through the CLI | 2.2 s | 3.0 s | includes about 0.5 s of `tsx` startup on both |
+
+The stacks differ underneath: SQLite append-only tables behind `penGuard` plus the loopback TCP relay on the default side, against Quereus tables (SQLite-backed per peer) plus a libp2p node per daemon on the bridge side. Everything above the boxes is the same code: same verbs, same door validation, same signing.
+
 | Run | What it is | Wall time | Notes |
 | --- | --- | --- | --- |
 | Upstream `vt run election`, loopback relay (10 Dec baseline, reported) | Host election rehearsal, 1 officer, 2 keyholders, 3 voters, default timings | 1,432 s, `SUMMARY PASS`, 157 checks | Includes the election timeline waits. |
@@ -67,7 +83,7 @@ Where upstream's profiled run spent its step time (run I, inspiringlab relay) sh
 
 `risav.dev vt CLI`'s daemon run uses separate processes, a real relay, and a signature on every record. It has no consensus step: records are immutable, so validation happens per record at the door.
 
-### Same election script on three stacks
+### Comparing against the original implementation
 
 Handler independence (G2) says the same 66-step in-process election produces identical answers across memory, SQLite and Quereus, differing only in how fast each box answers. I timed it per step inside the runner (median of 3 runs, fresh store per run, process startup excluded):
 
