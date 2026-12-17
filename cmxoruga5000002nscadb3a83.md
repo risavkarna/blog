@@ -203,7 +203,7 @@ Timing every storage call put nearly all of that in appends. Every record lands 
 
 The bridge box keeps the set of ids it has written, including those replayed from its SQLite file, so a new id goes straight to the insert. An id it has seen reads its row as before, to answer `held` or `id-held`. The insert and the lookup are prepared once per box. On the same script the bridge takes 0.46 s at 3 voters and 21.21 s at 256, against 0.35 s and 12.40 s on the default, and an append costs about 0.04 ms. What remains at 256 voters is almost all Quereus inserts.
 
-![risav.dev vt CLI default and Sereus bridge stacks, whole election in one process, 3 to 256 voters on log scales, the bridge before and after its append fix](img/vt-stacks.png align="center")
+![risav.dev vt CLI default and Sereus bridge stacks, whole election in one process, 3 to 256 voters on log scales, the bridge before and after its append fix](https://cdn.hashnode.com/uploads/covers/5e12c7f4490269cb3022a50c/fd85231c-8905-4157-82d0-d974f8648204.png align="center")
 
 ## One SQLite seam behind the bridge stack
 
