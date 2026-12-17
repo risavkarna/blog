@@ -1,5 +1,7 @@
 ---
 title: "Eleven Minutes in Ink"
+seoTitle: " Scoping Consensus to Seals: A Bisimulated Voting CLI"
+seoDescription: "We reimplement VoteTorrent's voting CLI with consensus only at seals, checks it by bisimulation, and benchmarks it against the canonical CLI."
 datePublished: 2026-12-15T14:03:05.770Z
 cuid: cmxoruga5000002nscadb3a83
 slug: vt
