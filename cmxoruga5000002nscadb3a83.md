@@ -10,37 +10,33 @@ tags: distributed-systems, distributed-databases, elections, formal-methods, bis
 
 # A new `vt` CLI that scopes consensus to seals
 
-When a group runs an election without a central clerk holding the ledger, the facts it depends on split in two. Some facts ask only for records to exist: a voter registered, a keyholder published a share, a ballot was cast. Anyone holding those records can settle them in any order, and no later message can take them back. Other facts ask for an absence: the roll is complete, the polls have closed, no second ballot was counted for the same voter, no objection remains open. No party can settle an absence from its own log alone, however diligently it reads, because the missing record might simply be in flight.
+When a group runs an election without a central clerk holding the ledger, the facts it depends on split in two. Some facts ask only for records to exist: a voter registered, a keyholder published a share, a ballot was cast. Anyone holding those records can settle them in any order, and no later message can take them back. Other facts ask for an absence: the roll is complete, the polls have closed, no second ballot was counted for the same voter, no objection remains open. No party can settle an absence from its own log alone, because the missing record might still be in flight.
 
-An election is a stress test of that boundary. Most distributed systems put a consensus engine underneath everything and pay for global agreement on every write, as if a single clerk sat in the middle. The alternative is to take the split literally: let signed, immutable records converge by set union, check syntactic and cryptographic admission per record at the door, and **defer coordination to the seals and quorum claims** where an absence or exclusivity rule has to be closed. Coordination does not disappear; it moves to the exact boundaries that mathematically require it.
+Most distributed systems put a consensus engine underneath everything and pay for global agreement on every write, as if a single clerk sat in the middle. An alternative is to take the split literally: let signed, immutable records converge by set union, check syntactic and cryptographic admission per record at the door, and defer coordination to the seals and quorum claims where an absence or exclusivity rule has to be closed. Coordination moves to the boundaries that mathematically require it.
 
-That raises an immediate engineering question: if you build a system from those laws instead of a cluster-wide consensus engine, how do you know it behaves like the original? We tested that claim with **bisimulation**. If each party is a Mealy machine over its own append-only log of signed records, wired to other parties through mailboxes, then swapping one machine for a bisimilar one must leave the whole collaboration unchanged.
+If you build a system from those laws instead of a cluster-wide consensus engine, how do you know it behaves like the original? We tested that with bisimulation. If each party is a Mealy machine over its own append-only log of signed records, wired to other parties through mailboxes, then swapping one machine for a bisimilar one must leave the whole collaboration unchanged.
 
-This post reports that test in running code—comparing upstream VoteTorrent (`gotchoices`, also carried at `inspirions`) against `risav.dev vt CLI` (CoSys), an alternative implementation written from upstream's published schemas and specs—and updates the performance picture with head-to-head 16 December benchmarks at 3, 6, and 12 voters (plus upstream's follow-up run after six targeted fixes).
-
----
+This post compares upstream VoteTorrent (`gotchoices`, also carried at `inspirions`) against `risav.dev vt CLI` (CoSys), an alternative implementation written from upstream's published schemas and specs. It also adds head-to-head 16 December benchmarks at 3, 6, and 12 voters, plus upstream's follow-up run after six fixes.
 
 ## Door validation, seals, and the bisimulation contract
 
 Two preprints carry the formal model underneath `risav.dev vt CLI`:
 
-* **[Collaboration Is Composition: Mealy Machines over Signed Records in Poly and Org](https://doi.org/10.5281/zenodo.24026645)** models each party as a Mealy machine over an append-only log wired through mailboxes. Three results do daily work in `vt`: bisimilar machines can be swapped without changing the collaboration (the root of handler independence, law **G2**); monotone machines converge under any fair delivery order; and typed claims bind authority so agents never sign reserved kinds (**H1**) and signatures bind kind and content (**A3**).
-* **[What Absence Costs](https://doi.org/10.5281/zenodo.24978085)** applies the CALM theorem to social facts. Existence facts are monotone and settle locally. Absence facts (polls closed, roll complete, no objection remaining) are non-monotone and require a **seal**—a signed declaration that a set of records counts as complete for a question, with no seal resting on the writer's clock alone (**H5**) and windows closing on a witness quorum (**T6**).
+* [Collaboration Is Composition: Mealy Machines over Signed Records in Poly and Org](https://doi.org/10.5281/zenodo.24026645) models each party as a Mealy machine over an append-only log wired through mailboxes. Three results do daily work in `vt`: bisimilar machines can be swapped without changing the collaboration (handler independence, law G2); monotone machines converge under any fair delivery order; and typed claims bind authority so agents never sign reserved kinds (H1) and signatures bind kind and content (A3).
+* [What Absence Costs](https://doi.org/10.5281/zenodo.24978085) applies the CALM theorem to social facts. Existence facts are monotone and settle locally. Absence facts (polls closed, roll complete, no objection remaining) are non-monotone and require a seal, a signed declaration that a set of records counts as complete for a question. No seal rests on the writer's clock alone (H5), and windows close on a witness quorum (T6).
 
-It helps to keep two layers distinct:
+Two layers stay separate here:
 
-1. **Per-record validation at the door** handles syntactic, cryptographic, and structural admission. As each record arrives, the receiving party verifies that its signature matches a known key, its ID hashes from its content, and its concept is admitted by that party's role. A failing record is quarantined with the reason and read by no view; a record naming a parent not yet held waits until the log grows.
-2. **Election-level integrity at seals** handles non-monotone rules. Door validation alone cannot enforce eligibility, exclude double-voting, or close a voting window. Those rules sit in the commitment lane behind seals and quorums: a roll seal freezes eligibility, a witness quorum closes polls, a single-owner commitment per registrant prevents double counting, and a threshold quorum of named keyholders releases the election key.
+1. Per-record validation at the door checks syntactic, cryptographic, and structural admission. As each record arrives, the receiving party verifies that its signature matches a known key, its ID hashes from its content, and its concept is admitted by that party's role. A failing record is quarantined with the reason and read by no view; a record naming a parent not yet held waits until the log grows.
+2. Election-level integrity at seals handles non-monotone rules. Door validation alone cannot enforce eligibility, exclude double voting, or close a voting window. A roll seal freezes eligibility, a witness quorum closes polls, a single-owner commitment per registrant prevents double counting, and a threshold quorum of named keyholders releases the election key.
 
-*(For how this maps from an append-only `PenLog` in SQLite to Parquet tiles queried via Substrait and DataFusion in the analytics sidecar, see the three database essays: [part 1](https://risav.dev/databases), [part 2](https://risav.dev/pens), and [part 3](https://risav.dev/db).)*
+For how this maps from an append-only `PenLog` in SQLite to Parquet tiles queried via Substrait and DataFusion in the analytics sidecar, see the three database essays: [part 1](https://risav.dev/databases), [part 2](https://risav.dev/pens), and [part 3](https://risav.dev/db).
 
-To compare both CLIs, the same seeded script of verb calls (`POOLED`) runs through both over loopback, and outputs are compared after every call once normalized. Normalization strips what neither side chooses (random IDs, bookkeeping times), while sync and pool timers stay silent. Any surviving difference is logged in a **deviation register** with its kind and what the checker compares instead; an unregistered difference counts as a bug in `risav.dev vt CLI`. The upstream answers are pinned to commit `a8b3835` in a transcript recording the commit, normalizer version, and script hash.
-
----
+To compare both CLIs, the same seeded script of verb calls (`POOLED`) runs through both over loopback, and outputs are compared after every call once normalized. Normalization strips what neither side chooses (random IDs, bookkeeping times), while sync and pool timers stay silent. Any surviving difference is logged in a deviation register with its kind and what the checker compares instead; an unregistered difference counts as a bug in `risav.dev vt CLI`. The upstream answers are pinned to commit `a8b3835` in a transcript recording the commit, normalizer version, and script hash.
 
 ## Where the clock goes: separating waits from work
 
-In an election rehearsal, **whole-election wall time is dominated by scheduled timeline pauses** (registration lead times, voting windows, tally delays). On the 16 December head-to-head sweep (one Mac, 10 cores, 16 GB, loopback relay, one daemon per party), both CLIs finished within 1–3% of the scripted wait floor at every voter count. To see the real architecture differences, you have to separate **active call time** from the scripted clock.
+In an election rehearsal, whole-election wall time is dominated by scheduled timeline pauses (registration lead times, voting windows, tally delays). On the 16 December head-to-head sweep (one Mac, 10 cores, 16 GB, loopback relay, one daemon per party), both CLIs finished within 1–3% of the scripted wait floor at every voter count. Separating active call time from the scripted clock shows where the two architectures actually differ.
 
 ### 1. Head-to-head daemon sweep (16 December 2026)
 
@@ -56,14 +52,14 @@ In an election rehearsal, **whole-election wall time is dominated by scheduled t
 | 12 | Upstream `vt` (after fixes) | 1,565 | 1,540 | 444.3 | 0.363 | 0.001 | 12 (all expected probes) |
 | 12 | `risav.dev vt` (CoSys) | 1,542 | 1,540 | 50.1 | 0.015 | 0.000 | 48 (12 probes + `v6`, `v8`, `v12` not admitted) |
 
-*Caveat: One run per cell ($n=1$); treat differences under ~20% as noise. Upstream "before" spawned a new Node process per call (~1.7 s CLI startup); "after" and CoSys called the CLI in-process. Upstream "after" ran commit `084749ab` plus `perf/vt-lessons` (thin client, incremental officer sync, in-process bench caller); CoSys numbers are from the morning run.*
+*One run per cell ($n=1$); treat differences under \~20% as noise. Upstream "before" spawned a new Node process per call (\~1.7 s CLI startup); "after" and CoSys called the CLI in-process. Upstream "after" ran commit `084749ab` plus `perf/vt-lessons` (thin client, incremental officer sync, in-process bench caller); CoSys numbers are from the morning run.*
 
-A few headline claims become much clearer under this split:
+A few numbers from that sweep stand out:
 
-* **The "160x" number is a single-hop micro-benchmark, not a CLI speedup.** It compares one 1 KB message send over an in-process hub (`0.0043 ms`) against libp2p (`0.69 ms`) with no election work involved.
-* **On active work time, CoSys is 7–9× faster after upstream's fixes** (down from 14–17× before upstream cut its 1.7 s per-call process start).
-* **On the closest like-for-like networked step (pool send), upstream is 2–3× slower inside the daemon**—`4.9–5.9 s` after fixes against CoSys's `2.1–2.7 s` (median). Profiling showed a fixed `~2.0 s` waste at the end of every upstream send where the agent waits for an open long poll to time out after commit.
-* **Both implementations slow down as elections grow.** In upstream's 12-voter run, voter ceremonies still climb from `28 s` for the first joiner to `49–51 s` for the last two, and incremental officer sync spends 92–95% of its time in cohort writes rather than reads. In CoSys, ceremonies climb from `0.67 s` to `2.19 s` at 12 voters because `admit()` sends the entire shared log to each new joiner—making total work roughly quadratic in voter count.
+* The "160x" figure is a single-hop micro-benchmark comparing one 1 KB message send over an in-process hub (`0.0043 ms`) against libp2p (`0.69 ms`), with no election work involved.
+* On active work time, CoSys is 7–9× faster after upstream's fixes, down from 14–17× before upstream cut its 1.7 s per-call process start.
+* On the closest like-for-like networked step (pool send), upstream is 2–3× slower inside the daemon: `4.9–5.9 s` after fixes against CoSys's `2.1–2.7 s` (median). Profiling showed a fixed \~2.0 s waste at the end of every upstream send where the agent waits for an open long poll to time out after commit.
+* Both implementations slow down as elections grow. In upstream's 12-voter run, voter ceremonies still climb from `28 s` for the first joiner to `49–51 s` for the last two, and incremental officer sync spends 92–95% of its time in cohort writes rather than reads. In CoSys, ceremonies climb from `0.67 s` to `2.19 s` at 12 voters because `admit()` sends the entire shared log to each new joiner, making total work roughly quadratic in voter count.
 
 ### 2. `risav.dev vt CLI` internal stacks (15 December 2026, default vs. Sereus bridge)
 
@@ -71,19 +67,19 @@ Everything above the storage and courier boxes is identical code. Comparing the 
 
 | Measurement | Default stack | Bridge (Sereus) stack | Difference |
 | --- | --- | --- | --- |
-| Daemon election wall (`pooled`, 99 steps) | 671.8 s | 673.8 s | +2.0 s (+0.3%, hidden by ~670 s wait floor) |
-| In-process election, median `run()` (66 steps) | 0.83 s memory, 0.82 s SQLite | 1.38 s | +66% (~1.7× per step) |
-| Slowest verb group, DKG | 346–349 ms | 554 ms | ~1.6× |
-| Approve steps | 83–85 ms | 152 ms | ~1.8× |
-| Register steps | 54 ms | 103 ms | ~1.9× |
-| Courier send, 1 KB, sequential | 0.0043 ms (in-process hub) | 0.69 ms (libp2p) | ~160× per hop |
-| End to end through CLI (with `~0.5 s` `tsx` start) | 2.2 s | 3.0 s | +0.8 s |
+| Daemon election wall (`pooled`, 99 steps) | 671.8 s | 673.8 s | +2.0 s (+0.3%, hidden by \~670 s wait floor) |
+| In-process election, median `run()` (66 steps) | 0.83 s memory, 0.82 s SQLite | 1.38 s | +66% (\~1.7× per step) |
+| Slowest verb group, DKG | 346–349 ms | 554 ms | \~1.6× |
+| Approve steps | 83–85 ms | 152 ms | \~1.8× |
+| Register steps | 54 ms | 103 ms | \~1.9× |
+| Courier send, 1 KB, sequential | 0.0043 ms (in-process hub) | 0.69 ms (libp2p) | \~160× per hop |
+| End to end through CLI (with \~0.5 s `tsx` start) | 2.2 s | 3.0 s | +0.8 s |
 
-At 3-voter rehearsal scale, the `1.7×` Quereus box overhead is masked by the scripted clock. In larger elections or heavier workloads, however, a `1.7×` per-step penalty compounds directly on top of the quadratic log-shipping cost.
+At 3-voter rehearsal scale, the 1.7× Quereus box overhead is masked by the scripted clock. In larger elections or heavier workloads, that per-step penalty compounds on top of the quadratic log-shipping cost.
 
 ### 3. In-process scaling, no network (CoSys only, 16 December 2026)
 
-Running `full-election.json` widened to $N$ voters inside one Node 24 process (in-memory storage, in-process hub, no daemons or network) shows the quadratic curve clearly:
+Running `full-election.json` widened to $N$ voters inside one Node 24 process (in-memory storage, in-process hub, no daemons or network) shows the quadratic curve:
 
 | Voters | Steps | Whole election (s) | Per voter (ms) | Refused steps |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96,18 +92,14 @@ Running `full-election.json` widened to $N$ voters inside one Node 24 process (i
 | 128 | 810 | 98.45 | 769.2 | 1 |
 | 256 | 1,578 | 445.00 | 1,738.3 | 1 |
 
-From 16 voters onward, each doubling multiplies total time by `2.6×`, `3.1×`, `3.75×`, and `4.5×`—tracking and then slightly exceeding quadratic growth ($4\times$ per doubling). *(Separate from these runs, upstream's 10 Dec loopback rehearsal took `1,432 s` wall, and its 14 Dec profiled `inspiringlab` relay run spent `585 s` of step time: 30% cluster consensus, 23% peer reads, 20% cadre, 12% vote pool waits, 5% SQL, 1.4% crypto.)*
-
----
+From 16 voters onward, each doubling multiplies total time by `2.6×`, `3.1×`, `3.75×`, and `4.5×`, tracking and then slightly exceeding quadratic growth (4× per doubling). Separate from these runs, upstream's 10 Dec loopback rehearsal took `1,432 s` wall, and its 14 Dec profiled `inspiringlab` relay run spent `585 s` of step time: 30% cluster consensus, 23% peer reads, 20% cadre, 12% vote pool waits, 5% SQL, and 1.4% crypto.
 
 ## Two failures that synthetic tests missed
 
 Running real multi-process elections exposed two bugs that single-process conformance suites did not catch:
 
-1. **The deposit that stranded (bridge stack, 15 December).** Ceremony requests travel by courier deposit: a voter deposits its registration request in the officer's mailbox, and `peer-sync` collects it to learn the voter's key. The bridge courier defaulted to in-memory per-process mailboxes, so deposits landed in the voter's own memory while the officer polled an empty one. Live-sent copies arrived only to be quarantined as `unknown author`. Switching bridge mailboxes to atomic files in the shared stack directory fixed it so `peer-sync` imports the same 2 records per voter on both stacks.
-2. **Lost voters under `join-anchor-mismatch` (CoSys, 16 December).** While upstream admitted every voter in every run, CoSys refused 1 of 6 voters (`v6`) and 3 of 12 (`v6`, `v8`, `v12`) with `join-anchor-mismatch`. A plausible cause (not yet instrumented to confirm) is that `join()` resolves on the officer's first answer without verifying that the voter holds the record count named in that answer; as the shared log grows, the answer is likelier to outrun the founding records. Until that is fixed, CoSys is not a drop-in replacement.
-
----
+1. On the bridge stack (15 December), ceremony requests travel by courier deposit: a voter deposits its registration request in the officer's mailbox, and `peer-sync` collects it to learn the voter's key. The bridge courier defaulted to in-memory per-process mailboxes, so deposits landed in the voter's own memory while the officer polled an empty one. Live-sent copies arrived only to be quarantined as `unknown author`. Switching bridge mailboxes to atomic files in the shared stack directory fixed it so `peer-sync` imports the same 2 records per voter on both stacks.
+2. In the 16 December CoSys sweep, while upstream admitted every voter in every run, CoSys refused 1 of 6 voters (`v6`) and 3 of 12 (`v6`, `v8`, `v12`) with `join-anchor-mismatch`. A plausible cause (not yet instrumented to confirm) is that `join()` resolves on the officer's first answer without verifying that the voter holds the record count named in that answer; as the shared log grows, the answer is likelier to outrun the founding records. Until that is fixed, CoSys is not a drop-in replacement.
 
 ## Micro-benchmarks
 
@@ -115,22 +107,18 @@ At the record-log level, reading and projecting `PenLog` and storage boxes dropp
 
 | Operation | Before | Now |
 | --- | --- | --- |
-| `PenLog.of` over 8,000 records | 2,270 ms (14 Dec) | ~1 ms (0.74–1.32 ms, 15 Dec) |
+| `PenLog.of` over 8,000 records | 2,270 ms (14 Dec) | \~1 ms (0.74–1.32 ms, 15 Dec) |
 | `PenLog.asOf` over 8,000 records | 470 ms | 0.7 ms |
-| Storage `log()` over 8,000 records (200 B bodies) | ~1,950 ms (both boxes) | 11 ms (memory), 9 ms (SQLite) |
-| Storage `view()` over 8,000 records | ~1,930 ms (both boxes) | 11 ms (memory), 8 ms (SQLite) |
+| Storage `log()` over 8,000 records (200 B bodies) | \~1,950 ms (both boxes) | 11 ms (memory), 9 ms (SQLite) |
+| Storage `view()` over 8,000 records | \~1,930 ms (both boxes) | 11 ms (memory), 8 ms (SQLite) |
 | Courier `send`, 1 KB, 200 sequential sends | 0.0056 ms hub / 0.74 ms libp2p | 0.0043 ms hub / 0.69 ms libp2p |
 | CLI cold start (`vt --help`) | Upstream: 1.75 s; CoSys (`tsx`): 1.01 s | Upstream (thin client): 0.046 s |
 
 Reproduce the storage rows with `npm run read-cost -w vt`, and the in-process election with `npm run script -w vt -- scenarios/full-election.json`.
 
----
-
 ## Laws
 
-Applying the method of [Specs as Laws](https://risav.dev/specs-as-laws) to the election, **42 of the 61 catalogue laws** are kept by a seeded test, a fence, or a model-plus-test pair: deterministic encoding and bound signatures (**A1, A3, A4**), order- and duplicate-insensitive tally folds (**B3**), door agreement and validation before views (**C3, C5, C6**), pairing and seal rules (**D1, D4, E2–E6**), voting secrecy, one counted vote, and threshold release (**F1–F9**), handler independence (**G2**), fences (**H1–H8**), time-based voting (**T1, T3–T6, T8, T9**), and stack laws (**K1–K3**). The remaining 19 stay on the ratchet—translation laws awaiting full table coverage, model-proved laws awaiting code tests, and one law blocked until the upstream pin moves to schema version 6 (`feat/vote-integrity` at `d57a31a1`).
-
----
+Applying the method of [Specs as Laws](https://risav.dev/specs-as-laws) to the election, 42 of the 61 catalogue laws are kept by a seeded test, a fence, or a model-plus-test pair: deterministic encoding and bound signatures (A1, A3, A4), order- and duplicate-insensitive tally folds (B3), door agreement and validation before views (C3, C5, C6), pairing and seal rules (D1, D4, E2–E6), voting secrecy, one counted vote, and threshold release (F1–F9), handler independence (G2), fences (H1–H8), time-based voting (T1, T3–T6, T8, T9), and stack laws (K1–K3). The remaining 19 stay on the ratchet: translation laws awaiting full table coverage, model-proved laws awaiting code tests, and one law blocked until the upstream pin moves to schema version 6 (`feat/vote-integrity` at `d57a31a1`).
 
 ## Stacks, side by side
 
@@ -140,10 +128,8 @@ Applying the method of [Specs as Laws](https://risav.dev/specs-as-laws) to the e
 | Replication & ordering | Sereus cadre strands and Optimystic cohort commits; read-only members patched out of write groups | No consensus on log appends: immutable records converge by set union (`PenLog` join) after door validation | Same convergence rule over libp2p courier |
 | Transport & discovery | libp2p everywhere: relay reservations, FRET, websockets with local patches | Loopback relay (TCP, JSON lines, in-memory mailboxes); iroh direct + CouchDB conformance-tested | libp2p courier on Optimystic's node, file peer directory, file-backed mailboxes |
 | Query & views | Quereus SQL in engine (5% of profiled run time), local patches | TypeScript folds per view, plus DataFusion SQL views over projected tables | Quereus SQL through same box interface (G2/K1 agreement tests) |
-| Time & seals | CHECKs trust `context.now` in places; seals are signed rows | Witnessed time from need-th earliest declared TSA stamps (**H5**); seals require quorum or witness | Same rules; underlying stack changes nothing a view can see |
+| Time & seals | CHECKs trust `context.now` in places; seals are signed rows | Witnessed time from need-th earliest declared TSA stamps (H5); seals require quorum or witness | Same rules; underlying stack changes nothing a view can see |
 | Versions & patches | `serfab` 2.4.0, Optimystic 1.33.0, Quereus 6.2.0, libp2p 3.5.4; 5 yarn patches | No patches; exact pins (`better-sqlite3`, `@cosys/crypto`) | Quereus 6.1.1 & Optimystic 1.32.0 pinned in `src/bridge/` only, unpatched |
-
----
 
 ## References
 
