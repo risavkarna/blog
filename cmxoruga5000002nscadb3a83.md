@@ -16,7 +16,7 @@ Most distributed systems put a consensus engine underneath everything and pay fo
 
 If you build a system from those laws instead of a cluster-wide consensus engine, how do you know it behaves like the original? We tested that with bisimulation. If each party is a Mealy machine over its own append-only log of signed records, wired to other parties through mailboxes, then swapping one machine for a bisimilar one must leave the whole collaboration unchanged.
 
-This post compares upstream VoteTorrent (`gotchoices`, also carried at `inspirions`) against `risav.dev vt CLI` (CoSys), an alternative implementation written from upstream's published schemas and specs. It also adds head-to-head 16 December benchmarks at 3, 6, and 12 voters, plus upstream's follow-up run after six fixes.
+This post compares upstream VoteTorrent (`gotchoices`, also carried at `inspirions`) against `risav.dev vt CLI`, an alternative implementation written from upstream's published schemas and specs. It also adds head-to-head 16 December benchmarks at 3, 6, and 12 voters, plus upstream's follow-up run after six fixes.
 
 ## Door validation, seals, and the bisimulation contract
 
@@ -44,22 +44,22 @@ In an election rehearsal, whole-election wall time is dominated by scheduled tim
 | --: | --- | --: | --: | --: | --: | --: | --- |
 | 3 | Upstream `vt` (before) | 754 | 730 | 240.3 | 2.020 | 1.693 | 12 (all expected probes) |
 | 3 | Upstream `vt` (after fixes) | 748 | 730 | 125.5 | 0.314 | 0.001 | 12 (all expected probes) |
-| 3 | `risav.dev vt` (CoSys) | 732 | 730 | 17.4 | 0.015 | 0.001 | 12 (all expected probes) |
+| 3 | `risav.dev vt` | 732 | 730 | 17.4 | 0.015 | 0.001 | 12 (all expected probes) |
 | 6 | Upstream `vt` (before) | 1,029 | 1,000 | 412.1 | 2.136 | 1.703 | 12 (all expected probes) |
 | 6 | Upstream `vt` (after fixes) | 1,022 | 1,000 | 223.4 | 0.302 | 0.001 | 12 (all expected probes) |
-| 6 | `risav.dev vt` (CoSys) | 1,001 | 1,000 | 24.8 | 0.017 | 0.000 | 24 (12 probes + `v6` not admitted) |
+| 6 | `risav.dev vt` | 1,001 | 1,000 | 24.8 | 0.017 | 0.000 | 24 (12 probes + `v6` not admitted) |
 | 12 | Upstream `vt` (before) | 1,576 | 1,540 | 864.7 | 2.235 | 1.672 | 12 (all expected probes) |
 | 12 | Upstream `vt` (after fixes) | 1,565 | 1,540 | 444.3 | 0.363 | 0.001 | 12 (all expected probes) |
-| 12 | `risav.dev vt` (CoSys) | 1,542 | 1,540 | 50.1 | 0.015 | 0.000 | 48 (12 probes + `v6`, `v8`, `v12` not admitted) |
+| 12 | `risav.dev vt` | 1,542 | 1,540 | 50.1 | 0.015 | 0.000 | 48 (12 probes + `v6`, `v8`, `v12` not admitted) |
 
-*One run per cell ($n=1$); treat differences under ~20% as noise. Upstream "before" spawned a new Node process per call (~1.7 s CLI startup); "after" and CoSys called the CLI in-process. Upstream "after" ran commit* `084749ab` *plus* `perf/vt-lessons` *(thin client, incremental officer sync, in-process bench caller); CoSys numbers are from the morning run.*
+*One run per cell ($n=1$); treat differences under ~20% as noise. Upstream "before" spawned a new Node process per call (~1.7 s CLI startup); "after" and risav.dev vt called the CLI in-process. Upstream "after" ran commit* `084749ab` *plus* `perf/vt-lessons` *(thin client, incremental officer sync, in-process bench caller); risav.dev vt numbers are from the morning run.*
 
 A few numbers from that sweep stand out:
 
 - The "160x" figure is a single-hop micro-benchmark comparing one 1 KB message send over an in-process hub (`0.0043 ms`) against libp2p (`0.69 ms`), with no election work involved.
-- On active work time, CoSys is 7–9× faster after upstream's fixes, down from 14–17× before upstream cut its 1.7 s per-call process start.
-- On the closest like-for-like networked step (pool send), upstream is 2–3× slower inside the daemon: `4.9–5.9 s` after fixes against CoSys's `2.1–2.7 s` (median). Profiling showed a fixed ~2.0 s waste at the end of every upstream send where the agent waits for an open long poll to time out after commit.
-- Both implementations slow down as elections grow. In upstream's 12-voter run, voter ceremonies still climb from `28 s` for the first joiner to `49–51 s` for the last two, and incremental officer sync spends 92–95% of its time in cohort writes rather than reads. In CoSys, ceremonies climb from `0.67 s` to `2.19 s` at 12 voters because `admit()` sends the entire shared log to each new joiner, making total work roughly quadratic in voter count.
+- On active work time, risav.dev vt is 7–9× faster after upstream's fixes, down from 14–17× before upstream cut its 1.7 s per-call process start.
+- On the closest like-for-like networked step (pool send), upstream is 2–3× slower inside the daemon: `4.9–5.9 s` after fixes against risav.dev vt's `2.1–2.7 s` (median). Profiling showed a fixed ~2.0 s waste at the end of every upstream send where the agent waits for an open long poll to time out after commit.
+- Both implementations slow down as elections grow. In upstream's 12-voter run, voter ceremonies still climb from `28 s` for the first joiner to `49–51 s` for the last two, and incremental officer sync spends 92–95% of its time in cohort writes rather than reads. In risav.dev vt, ceremonies climb from `0.67 s` to `2.19 s` at 12 voters because `admit()` sends the entire shared log to each new joiner, making total work roughly quadratic in voter count.
 
 ### 2\. `risav.dev vt CLI` internal stacks (15 December 2026, default vs. Sereus bridge)
 
@@ -77,7 +77,7 @@ Everything above the storage and courier boxes is identical code. Comparing the 
 
 At 3-voter rehearsal scale, the 1.7× Quereus box overhead is masked by the scripted clock. In larger elections or heavier workloads, that per-step penalty compounds on top of the quadratic log-shipping cost.
 
-### 3\. In-process scaling, no network (CoSys only, 16 December 2026)
+### 3\. In-process scaling, no network (risav.dev vt only, 16 December 2026)
 
 Running `full-election.json` widened to $N$ voters inside one Node 24 process (in-memory storage, in-process hub, no daemons or network) shows the quadratic curve:
 
@@ -99,7 +99,7 @@ From 16 voters onward, each doubling multiplies total time by `2.6×`, `3.1×`, 
 Running real multi-process elections exposed two bugs that single-process conformance suites did not catch:
 
 1. On the bridge stack (15 December), ceremony requests travel by courier deposit: a voter deposits its registration request in the officer's mailbox, and `peer-sync` collects it to learn the voter's key. The bridge courier defaulted to in-memory per-process mailboxes, so deposits landed in the voter's own memory while the officer polled an empty one. Live-sent copies arrived only to be quarantined as `unknown author`. Switching bridge mailboxes to atomic files in the shared stack directory fixed it so `peer-sync` imports the same 2 records per voter on both stacks.
-2. In the 16 December CoSys sweep, while upstream admitted every voter in every run, CoSys refused 1 of 6 voters (`v6`) and 3 of 12 (`v6`, `v8`, `v12`) with `join-anchor-mismatch`. A plausible cause (not yet instrumented to confirm) is that `join()` resolves on the officer's first answer without verifying that the voter holds the record count named in that answer; as the shared log grows, the answer is likelier to outrun the founding records. Until that is fixed, CoSys is not a drop-in replacement.
+2. In the 16 December sweep, while upstream admitted every voter in every run, risav.dev vt refused 1 of 6 voters (`v6`) and 3 of 12 (`v6`, `v8`, `v12`) with `join-anchor-mismatch`. A plausible cause (not yet instrumented to confirm) is that `join()` resolves on the officer's first answer without verifying that the voter holds the record count named in that answer; as the shared log grows, the answer is likelier to outrun the founding records. Until that is fixed, risav.dev vt is not a drop-in replacement.
 
 ## Micro-benchmarks
 
@@ -112,7 +112,7 @@ At the record-log level, reading and projecting `PenLog` and storage boxes dropp
 | Storage `log()` over 8,000 records (200 B bodies) | ~1,950 ms (both boxes) | 11 ms (memory), 9 ms (SQLite) |
 | Storage `view()` over 8,000 records | ~1,930 ms (both boxes) | 11 ms (memory), 8 ms (SQLite) |
 | Courier `send`, 1 KB, 200 sequential sends | 0.0056 ms hub / 0.74 ms libp2p | 0.0043 ms hub / 0.69 ms libp2p |
-| CLI cold start (`vt --help`) | Upstream: 1.75 s; CoSys (`tsx`): 1.01 s | Upstream (thin client): 0.046 s |
+| CLI cold start (`vt --help`) | Upstream: 1.75 s; risav.dev vt (`tsx`): 1.01 s | Upstream (thin client): 0.046 s |
 
 Reproduce the storage rows with `npm run read-cost -w vt`, and the in-process election with `npm run script -w vt -- scenarios/full-election.json`.
 
@@ -129,7 +129,7 @@ Applying the method of [Specs as Laws](https://risav.dev/specs-as-laws) to the e
 | Transport & discovery | libp2p everywhere: relay reservations, FRET, websockets with local patches | Loopback relay (TCP, JSON lines, in-memory mailboxes); iroh direct + CouchDB conformance-tested | libp2p courier on Optimystic's node, file peer directory, file-backed mailboxes |
 | Query & views | Quereus SQL in engine (5% of profiled run time), local patches | TypeScript folds per view, plus DataFusion SQL views over projected tables | Quereus SQL through same box interface (G2/K1 agreement tests) |
 | Time & seals | CHECKs trust `context.now` in places; seals are signed rows | Witnessed time from need-th earliest declared TSA stamps (H5); seals require quorum or witness | Same rules; underlying stack changes nothing a view can see |
-| Versions & patches | `serfab` 2.4.0, Optimystic 1.33.0, Quereus 6.2.0, libp2p 3.5.4; 5 yarn patches | No patches; exact pins (`better-sqlite3`, `@cosys/crypto`) | Quereus 6.1.1 & Optimystic 1.32.0 pinned in `src/bridge/` only, unpatched |
+| Versions & patches | `serfab` 2.4.0, Optimystic 1.33.0, Quereus 6.2.0, libp2p 3.5.4; 5 yarn patches | No patches; exact pins (`better-sqlite3` and its own crypto package) | Quereus 6.1.1 & Optimystic 1.32.0 pinned in `src/bridge/` only, unpatched |
 
 ## What lost the voters
 
@@ -193,21 +193,27 @@ Their profile also shows where the remaining time goes. Officer sync spends 92 t
 
 Voters refused at join never reached the pool. In the 16 December sweep, risav.dev vt CLI's pool send therefore came from 3, 5 and 9 senders at 3, 6 and 12 voters, against VoteTorrent's 3, 6 and 12. At 3 voters, where both sides had every sender, the medians inside the daemon were 2.09 s for risav.dev vt CLI, and 4.27 s for VoteTorrent before its changes and 4.90 s after.
 
+## The bridge stack at scale
+
+Section 2 measured the bridge at 3 voters, where the scripted clock hides it, and on a 66-step script, where 1.7 times per step looks like a constant. Running the widened script from section 3 on both stacks told a different story. On one laptop on 17 December, the bridge took 0.81 s at 3 voters and 104.50 s at 256, against 0.36 s and 12.27 s on the default stack.
+
+Timing every storage call put nearly all of that in appends. Every record lands in every party's store, so the number of appends grows with the square of the voters on both stacks: 16,488 at 64 voters, 57,800 at 128 and 215,688 at 256. A memory append on the default costs about 0.003 ms, small enough to hide that term. A bridge append cost about 0.4 ms at every size, because it looked up the record's id with a `select` before each insert, and Quereus planned both statements from their SQL text on every call.
+
+The bridge box keeps the set of ids it has written, including those replayed from its SQLite file, so a new id goes straight to the insert. An id it has seen reads its row as before, to answer `held` or `id-held`. The insert and the lookup are prepared once per box. On the same script the bridge takes 0.46 s at 3 voters and 21.21 s at 256, against 0.35 s and 12.40 s on the default, and an append costs about 0.04 ms. What remains at 256 voters is almost all Quereus inserts.
+
+![risav.dev vt CLI default and Sereus bridge stacks, whole election in one process, 3 to 256 voters on log scales, the bridge before and after its append fix](img/vt-stacks.png align="center")
+
 ## One SQLite seam behind the bridge stack
 
 The bridge stack keeps a local SQLite mirror under Quereus. It opens through `openSqliteMirror` in `boxes/sqlite.ts`, beside the default stack's SQLite box, and prepares its statements through the same `penGuard`. `bridge/quereus-storage.ts` does not import `better-sqlite3` itself, so every SQLite file in risav.dev vt CLI is opened in that one module.
 
-On the widened script from section 3, run on one laptop on 17 December, the bridge stack takes 0.81 s at 3 voters and 104.50 s at 256, against 0.36 s and 12.27 s on the default stack. From 16 voters on, each doubling costs 2.1 to 3.5 times on the bridge and 1.8 to 2.5 times on the default.
-
-![risav.dev vt CLI default and Sereus bridge stacks, whole election in one process, 3 to 256 voters on log scales](https://cdn.hashnode.com/uploads/covers/5e12c7f4490269cb3022a50c/66c195d4-8dd0-4e79-943b-f3e25813e46c.png align="center")
-
 ## Conclusion
 
-Dropping cluster-wide consensus on ordinary log appends cuts out the heaviest coordination overhead in the election flow: active call time on the 16 December sweep dropped from `240.3–864.7 s` (and `125.5–444.3 s` after upstream's fixes) down to `17.4–50.1 s` on CoSys, pool send inside the daemon fell from `4.9–5.9 s` to `2.1–2.7 s` (median), `PenLog.of` over 8,000 records fell from `2,270 ms` to about `1 ms`, and `PenLog.asOf` dropped from `470 ms` to `0.7 ms`.
+Dropping cluster-wide consensus on ordinary log appends cuts out the heaviest coordination overhead in the election flow: active call time on the 16 December sweep dropped from `240.3–864.7 s` (and `125.5–444.3 s` after upstream's fixes) down to `17.4–50.1 s` on risav.dev vt, pool send inside the daemon fell from `4.9–5.9 s` to `2.1–2.7 s` (median), `PenLog.of` over 8,000 records fell from `2,270 ms` to about `1 ms`, and `PenLog.asOf` dropped from `470 ms` to `0.7 ms`.
+
+The lost voters came from a join that checked its anchor before the transfer had finished. After the fix, a join arrives in bundles checked against a count and digest, arrivals pass the door as batches with the same per-record checks, and on one laptop the widened 256-voter election went from `420.20 s` to `12.28 s`, with each doubling of voters costing 1.8 to 2.5 times instead of 2.5 to 4.7. On the canonical vt CLI, our inspirions team's audit keeps agreement for those same facts and lists the writes that could leave it. On the bridge stack, skipping a lookup per append and preparing its statements brought the 256-voter run from `104.50 s` to `21.21 s`, against `12.40 s` on the default.
 
 *Collaboration Is Composition* gives the composable Mealy-machine and bisimulation model that lets peers exchange signed records over mailboxes and swap implementations or storage boxes without breaking behavior, while *What Absence Costs*, grounded in CALMness, separates monotone existence facts (which converge locally by set union without agreement rounds) from non-monotone absence and quorum facts (closing windows, enforcing one vote per registrant, and releasing threshold keys), which earn explicit seals and scoped coordination instead of paying a global consensus tax on every write.
-
-The lost voters came from a join that checked its anchor before the transfer had finished. After the fix, a join arrives in bundles checked against a count and digest, arrivals pass the door as batches with the same per-record checks, and on one laptop the widened 256-voter election went from `420.20 s` to `12.28 s`, with each doubling of voters costing 1.8 to 2.5 times instead of 2.5 to 4.7. On the canonical vt CLI, our inspirions team's audit keeps agreement for those same facts and lists the writes that could leave it.
 
 ## References
 
