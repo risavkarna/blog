@@ -179,7 +179,7 @@ The before column runs 6 to 15% faster on this laptop than the reviewer's Mac di
 
 ## What the canonical vt CLI took from the comparison
 
-I asked the inspirions team to take the 16 December findings back to the canonical vt CLI. Their afternoon rerun, on the same Mac and script, carries three changes. The CLI loads daemon and run code only when a command needs them, so `vt --help` went from 1.75 s to 0.05 s, and a call to a running daemon loads 18 modules where it loaded 5,801. Officer peer-sync keeps a cursor per staging table and reads only new rows, with a full re-read every eighth sync as a safety net. And the bench calls their CLI inside its own process, as it already called ours.
+I asked my inspirions team to take the 16 December findings back to the canonical vt CLI. Their afternoon rerun, on the same Mac and script, carries three changes. The CLI loads daemon and run code only when a command needs them, so `vt --help` went from 1.75 s to 0.05 s, and a call to a running daemon loads 18 modules where it loaded 5,801. Officer peer-sync keeps a cursor per staging table and reads only new rows, with a full re-read every eighth sync as a safety net. And the bench calls their CLI inside its own process, as it already called ours.
 
 The median call fell from 2.0–2.2 s to 0.30–0.36 s. Summed call time fell from 240, 412 and 865 s to 126, 223 and 444 s at 3, 6 and 12 voters, and the pool phase from 26, 53 and 110 s to 5.9, 6.7 and 10.8 s. Whole-election time stayed at 748, 1,022 and 1,565 s, because both CLIs wait on the same scripted windows.
 
