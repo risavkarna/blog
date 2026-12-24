@@ -20,9 +20,9 @@ From that starting point the essay follows these threads:
 1. Mutation becomes something the compiler does to private state.
 2. Zed already sorts its loops into monotone and time-ordered kinds, and naming who signs each commitment would carry that to the cluster target it has planned.
 3. Native n-dimensional tensors, with named axes and layout kept apart from meaning, make rasdaman-style array algebra something a library can offer.
-4. Most of the optimisations Zed advertises rest on universal algebra, and category theory plays a smaller part.
+4. Category theory is one of Zed’s foundational pillars, setting the laws for how its morphisms (maps, multi-level maps, sets and lists) behave, and universal algebra adds the per-operation laws that the optimiser rewrites with.
 
-Everything below comes from the project’s documentation and source at release.
+Everything below comes from the project’s documentation and source at release, with corrections pointed out by Luke Hutchison himself.
 
 ## What Zed is
 
@@ -55,7 +55,7 @@ Zed goes one step further, because a Zed programmer never writes mutation at all
 
 The compiler decides with Perceus reference counting ([Reinking, Xie, de Moura and Leijen, PLDI 2021](https://dl.acm.org/doi/10.1145/3453483.3454032)), the scheme Koka adopted after Lean 4’s *Counting Immutable Beans*. When a value about to be updated has a reference count of one, the update happens in place. That covers an array `.push` or `.set`, a record rebuilt `with { ... }`, a map insert and a recursive tree rebuild. The release documentation’s own example looks pure and runs as a single store:
 
-```plaintext
+```
 set_in_place(xs: [int], idx: int, val: int) -> [int] =
   xs.set(idx, val) else #outOfBounds -> [];
 ```
@@ -74,13 +74,13 @@ Every generation loop exposes its states as `run::frames[t]`, and the release sa
 
 These changes would make the rule harder to break by accident.
 
-1. In-place updates could become a contract. Generation loops already have one in a narrow case: when every read of `x` precedes the write of `x'`, the spec requires the update to overwrite storage in place with no reference-count branch ([retention windows](https://github.com/ZedPL/zedc/blob/main/design/03-core-calculus-and-semantics/04-generations-and-recursion-part2.md)). Elsewhere a stray second reference turns an O(1) update into an O(n) copy, and the OptFallback ledger reports it only as an opt-in remark. The spec rules that such remarks never become errors, even under `--strict`, and never change the emitted code ([diagnostics](https://github.com/ZedPL/zedc/blob/main/design/04-type-system-and-verification/07-diagnostics-and-repairs.md)). That rule keeps optimisation from deciding whether a program compiles, so a contract like Koka’s `fip` functions ([Lorenzen, Leijen and Swierstra, ICFP 2023](https://dl.acm.org/doi/10.1145/3607840)) would be a deliberate exception that the programmer asks for.
+1. In-place updates could become a contract. Generation loops already have one in a narrow case: when every read of `x` precedes the write of `x'`, the spec requires the update to overwrite storage in place with no reference-count branch ([retention windows](https://github.com/ZedPL/zedc/blob/v0.9.0/design/03-core-calculus-and-semantics/04-generations-and-recursion-part2.md)). Elsewhere a stray second reference turns an O(1) update into an O(n) copy, and the OptFallback ledger reports it only as an opt-in remark. The spec rules that such remarks never become errors, even under `--strict`, and never change the emitted code ([diagnostics](https://github.com/ZedPL/zedc/blob/v0.9.0/design/04-type-system-and-verification/07-diagnostics-and-repairs.md)). That rule keeps optimisation from deciding whether a program compiles, so a contract like Koka’s `fip` functions ([Lorenzen, Leijen and Swierstra, ICFP 2023](https://dl.acm.org/doi/10.1145/3607840)) would be a deliberate exception that the programmer asks for.
 2. The boundary could have a name. A Zed loop already behaves like a `runST` block, since its intermediate generations stay inside it. A named scope with a checked promise that no intermediate value escapes would make the rule something you can point at in code review.
 3. Cyclic data needs a home that follows the rule. Zed represents cycles through identifiers or arenas. Union-find with path compression is the standard test, and a library arena whose uniqueness the checker tracks would keep that test inside the rule.
 
 A sketch of the first change, in syntax the release does not have:
 
-```plaintext
+```
 // HYPOTHETICAL: a checked in-place contract
 @inPlace
 sorted = loop pass {
@@ -93,15 +93,15 @@ sorted = loop pass {
 
 ### The cost of purity
 
-Purity is not free in general. Pippenger showed in 1996 that some on-line computations take Ω(n log n) steps in a pure, eager language against n steps with mutation. Bird, Jones and de Moor answered with a linear-time lazy program in 1997, but Zed is strict, so it closes the gap with compiler-inserted mutation instead of laziness. The n log n reappears wherever the reference-count check fails, which is the argument for making that check a contract.
+Purity is not free in general. Pippenger showed in 1996 that some on-line computations take Ω(n log n) steps in a pure, eager language against n steps with mutation. Bird, Jones and de Moor answered with a linear-time lazy program in 1997. Zed keeps both roads open: it evaluates lazily (pull) or strictly (push), and the compiler may switch between the two or follow the programmer’s choice. On the strict road, compiler-inserted mutation closes the gap, and the n log n reappears wherever the reference-count check fails, which is the argument for making that check a contract.
 
 Some state also stays outside the program. Files, sockets, clocks and GPU handles live behind ports that a manifest grants, randomness is an immutable generator threaded through as a value, and external writes carry an `@idempotentWrite` facet that decides whether a retry is safe.
 
 ## A classifier for pen and commitment
 
-Zed already has a monotone and non-monotone classifier, and it sits in the kernel. The spec orders every stateful computation either by information or by time ([generations and recursion, §4.6](https://github.com/ZedPL/zedc/blob/main/design/03-core-calculus-and-semantics/04-generations-and-recursion-part2.md)). A loop elaborates to `fix` over a join-semilattice only when its whole update cone is proved monotone with respect to the join, and a test such as `!s.contains(k)` guarding an update sends it to the time-ordered `gen` instead. The check is fail-closed, and the lattice has to carry a finite-height witness so that the fixpoint terminates ([kernel calculus, T-Fix](https://github.com/ZedPL/zedc/blob/main/design/03-core-calculus-and-semantics/01-kernel-calculus.md)).
+Zed already has a monotone and non-monotone classifier, and it sits in the kernel. The spec orders every stateful computation either by information or by time ([generations and recursion, §4.6](https://github.com/ZedPL/zedc/blob/v0.9.0/design/03-core-calculus-and-semantics/04-generations-and-recursion-part2.md)). A loop elaborates to `fix` over a join-semilattice only when its whole update cone is proved monotone with respect to the join, and a test such as `!s.contains(k)` guarding an update sends it to the time-ordered `gen` instead. The check is fail-closed, and the lattice has to carry a finite-height witness so that the fixpoint terminates ([kernel calculus, T-Fix](https://github.com/ZedPL/zedc/blob/v0.9.0/design/03-core-calculus-and-semantics/01-kernel-calculus.md)).
 
-Around that core, the release tracks a `monotone` property on every function arrow with interval and sign analysis. The optimiser’s proof catalogue has a CALM barrier elimination rule that runs monotone cones without synchronisation ([catalog.rs](https://github.com/ZedPL/zedc/blob/main/crates/zed-opt/src/proof_catalog/catalog.rs)), and the reactive engine fires barriers only at non-monotone nodes as it propagates a wave ([runtime and parallelism, §5.2](https://github.com/ZedPL/zedc/blob/main/design/05-compilation-and-runtime/05-runtime-and-parallelism.md)). The planned cluster target places shuffle and epoch barriers at the non-monotone operators, which the spec lists as `count`, global aggregation, negation and `else #notFound` ([codegen and targets, §4.4](https://github.com/ZedPL/zedc/blob/main/design/05-compilation-and-runtime/04-codegen-and-targets.md)). Only proof-grade evidence licenses a scheduling freedom, and a passing property test never does.
+Around that core, the release tracks a `monotone` property on every function arrow with interval and sign analysis. The optimiser’s proof catalogue has a CALM barrier elimination rule that runs monotone cones without synchronisation ([catalog.rs](https://github.com/ZedPL/zedc/blob/v0.9.0/crates/zed-opt/src/proof_catalog/catalog.rs)), and the reactive engine fires barriers only at non-monotone nodes as it propagates a wave ([runtime and parallelism, §5.2](https://github.com/ZedPL/zedc/blob/v0.9.0/design/05-compilation-and-runtime/05-runtime-and-parallelism.md)). The planned cluster target places shuffle and epoch barriers at the non-monotone operators, which the spec lists as `count`, global aggregation, negation and `else #notFound` ([codegen and targets, §4.4](https://github.com/ZedPL/zedc/blob/v0.9.0/design/05-compilation-and-runtime/04-codegen-and-targets.md)). Only proof-grade evidence licenses a scheduling freedom, and a passing property test never does.
 
 ### Commitments and their signers
 
@@ -144,7 +144,7 @@ Zed has put the decision in the language. What I would add sits around it:
 
 Here is the quorum example from Part 3, written in approximate Zed with the verdicts I would want the checker to print:
 
-```plaintext
+```
 // HYPOTHETICAL: syntax approximate, verdicts not in the release
 approvals: Utf8String ->? bool with reducer((or));
 for r in reviews where r.verdict == #approve { approvals[r.reviewer] <- true; };
@@ -179,7 +179,7 @@ Baumann’s 1999 array algebra builds everything from a constructor, a condenser
 
 The histogram shows the correspondence best. Rasql writes it as a pull, one condenser per bucket over the whole domain ([rasdaman query guide](https://doc.rasdaman.org/10.1/04_ql-guide.html)):
 
-```plaintext
+```
 select marray v in [0:9]
        values condense + over x in sdom(mr) where mr[x] = v using 1
 from mr
@@ -187,7 +187,7 @@ from mr
 
 Zed accepts both orientations and, per the release, lowers them to the same kernel normal form, so the planner picks the faster one:
 
-```plaintext
+```
 by_len      = words.group(w -> w.len).count;                          // scatter: push into buckets
 by_len_pull = for n in 0..=maxLen { words.where(w -> w.len == n).count };  // gather: one pass per bucket
 ```
@@ -198,9 +198,9 @@ The scatter form is the one that parallelises. It works because the bucket count
 
 Part 3 argued that an array is a relation whose keys are coordinates and whose rows carry values from a semiring, with absent rows holding the semiring’s zero. Zed’s partial maps with reducers are exactly such relations. `hist: int ->? int with reducer((+))` annotates each key with a natural number, a reducer over `or` gives the Boolean semiring and so ordinary sets, and `@memoized` queries run on DBSP’s Z-sets, where weights are integers and a correction is a weight of minus one. A tensor is the total case, a map defined on every point of a box.
 
-One mapping law, `L .. U -> V`, covers all of these, the same unification that Dylan Hutchison, Bill Howe and Dan Suciu proposed for arrays and relations in Lara ([2016](https://arxiv.org/abs/1604.03607)). The spec’s tensor rule builds on it. `[T; d1, ..., dk]` is sugar for nested maps `int[0..<d1] -> ... -> int[0..<dk] -> T`, each `di` may be an integer expression, `_` or a size variable, and a level can carry a name, as in `[f32; n: _, h: 224, w: 224, c: 3]` ([tensor rule, §8.4](https://github.com/ZedPL/zedc/blob/main/design/04-type-system-and-verification/05-numerics-and-approx.md)). The built-in `matmul` contracts the last level of one tensor with the first level of the other:
+One mapping law, `L .. U -> V`, covers all of these, the same unification that Dylan Hutchison, Bill Howe and Dan Suciu proposed for arrays and relations in Lara ([2016](https://arxiv.org/abs/1604.03607)). The spec’s tensor rule builds on it. `[T; d1, ..., dk]` is sugar for nested maps `int[0..<d1] -> ... -> int[0..<dk] -> T`, each `di` may be an integer expression, `_` or a size variable, and a level can carry a name, as in `[f32; n: _, h: 224, w: 224, c: 3]` ([tensor rule, §8.4](https://github.com/ZedPL/zedc/blob/v0.9.0/design/04-type-system-and-verification/05-numerics-and-approx.md)). The built-in `matmul` contracts the last level of one tensor with the first level of the other:
 
-```plaintext
+```
 matmul(a: (r1 -> ... -> rp -> c -> T), b: (c -> k1 -> ... -> kq -> T))
   -> (r1 -> ... -> rp -> k1 -> ... -> kq -> T);
 
@@ -230,7 +230,7 @@ Part 3 expected array algebra to live as small extensions beside SQLite and Data
 
 ## The algebra underneath
 
-Universal algebra does most of the work in Zed. Each declared or derived law licenses one kind of rewrite, and the compiler applies the rewrite only when the law holds for that operation on that carrier. Category theory appears in fewer places, but in those places it carries real weight.
+Category theory is one of Zed’s foundational pillars. It sets the laws for how morphisms behave, and Zed’s morphisms are its maps, multi-level maps, sets and lists. Universal algebra works alongside it: each declared or derived law licenses one kind of rewrite, and the compiler applies the rewrite only when the law holds for that operation on that carrier.
 
 | Structure | Where Zed uses it | What it licenses |
 | --- | --- | --- |
@@ -268,11 +268,11 @@ Zed already has a partial place for each construction that Part 1 built its data
 
 ### The decorative risk
 
-The Features page names many structures, and the test for each is whether it changes what the compiler may do. By that test, the laws, semirings, lattices and naturality are doing work, while phrases such as units propagating “functorially” are accurate but informal. The spec backs the core with equations. Its kernel calculus defines the generators `fam`, `reindex`, `discard`, `fold`, `fix`, `gen` and `port`, gives each a typing rule, and lists 28 laws from reindex fusion to fold over a disjoint union, with a reference evaluator in `crates/zed-kernel` ([kernel calculus](https://github.com/ZedPL/zedc/blob/main/design/03-core-calculus-and-semantics/01-kernel-calculus.md)). Law 25, lookup through reduce-by-key, is the equation behind the scatter and gather histograms above.
+The Features page names many structures, and the test for each is whether it changes what the compiler may do. By that test, the laws, semirings, lattices and naturality are doing work, while phrases such as units propagating “functorially” are accurate but informal. The spec backs the core with equations. Its kernel calculus defines the generators `fam`, `reindex`, `discard`, `fold`, `fix`, `gen` and `port`, gives each a typing rule, and lists 28 laws from reindex fusion to fold over a disjoint union, with a reference evaluator that v0.9.0 shipped in [`crates/zed-kernel`](https://github.com/ZedPL/zedc/tree/v0.9.0/crates/zed-kernel) ([kernel calculus](https://github.com/ZedPL/zedc/blob/v0.9.0/design/03-core-calculus-and-semantics/01-kernel-calculus.md)). Law 25, lookup through reduce-by-key, is the equation behind the scatter and gather histograms above.
 
 ## Open questions and claims to watch
 
-Zed arrives with a long list of claims for a first release, and most of the evidence for them is the project’s own. The repository holds release notes for v0.0.1 and for v0.9.0, which it calls the first public beta, built by the Rust-hosted compiler as a reference ahead of fully self-hosted releases ([v0.9.0 notes](https://github.com/ZedPL/zedc/blob/main/docs/RELEASE_NOTES_v0.9.0.md)). On 12 December Luke Hutchison wrote that the implementation workflow was complete and that polish, a larger standard library and optimisation passes remained ([X](https://x.com/lh)).
+Zed arrives with a long list of claims for a first release, and most of the evidence for them is the project’s own. The repository holds release notes for v0.0.1 and for v0.9.0, which it calls the first public beta, built by the Rust-hosted compiler as a reference ahead of fully self-hosted releases ([v0.9.0 notes](https://github.com/ZedPL/zedc/blob/v0.9.0/docs/RELEASE_NOTES_v0.9.0.md)). Zed is now fully self-hosting and its Rust code is leaving the repository, so this essay’s links into the repository point at the v0.9.0 tag. On 12 December Luke Hutchison wrote that the implementation workflow was complete and that polish, a larger standard library and optimisation passes remained ([X](https://x.com/lh)).
 
 Some claims are easy to repeat in a stronger form than the documentation supports:
 
@@ -283,7 +283,7 @@ Some claims are easy to repeat in a stronger form than the documentation support
 | Runs on clusters | Cluster execution is planned and fails closed today |
 | Zed removes coordination | Zed removes barriers inside proved-monotone loops and cones and keeps them at non-monotone operators; naming who signs each commitment is this essay’s proposal |
 
-The repository’s design specification settles several points this essay raises. A loop becomes a lattice `fix` only when its whole update cone is proved monotone, and otherwise a `gen`, while a cluster puts its barriers at `count`, aggregation, negation and `else #notFound` ([generations §4.6](https://github.com/ZedPL/zedc/blob/main/design/03-core-calculus-and-semantics/04-generations-and-recursion-part2.md), [targets §4.4](https://github.com/ZedPL/zedc/blob/main/design/05-compilation-and-runtime/04-codegen-and-targets.md)). Inside a lattice `fix`, readers need not wait for writers, since it may run chaotically or as a wavefront, and reactive waves fire barriers only at non-monotone nodes ([runtime §5.2](https://github.com/ZedPL/zedc/blob/main/design/05-compilation-and-runtime/05-runtime-and-parallelism.md)). In-place updates are guaranteed only implicitly: generation loops overwrite in place when every read precedes the write, and other reuse failures are remarks that never become errors ([diagnostics](https://github.com/ZedPL/zedc/blob/main/design/04-type-system-and-verification/07-diagnostics-and-repairs.md)). The kernel calculus gives a typing rule for each generator and a 28-law catalogue ([kernel calculus](https://github.com/ZedPL/zedc/blob/main/design/03-core-calculus-and-semantics/01-kernel-calculus.md)). Tensor sizes may be expressions, `_` or size variables, a mismatch is a type error, broadcasting is absent by design, and maps serve as sparse families ([tensor rule §8.4](https://github.com/ZedPL/zedc/blob/main/design/04-type-system-and-verification/05-numerics-and-approx.md)). On a cluster, wave lineage and `#idempotent(key)` port writes deduplicate across crashes and retries, and every cross-node edge carries `#lost` ([runtime §5.3](https://github.com/ZedPL/zedc/blob/main/design/05-compilation-and-runtime/05-runtime-and-parallelism.md)).
+The repository’s design specification settles several points this essay raises. A loop becomes a lattice `fix` only when its whole update cone is proved monotone, and otherwise a `gen`, while a cluster puts its barriers at `count`, aggregation, negation and `else #notFound` ([generations §4.6](https://github.com/ZedPL/zedc/blob/v0.9.0/design/03-core-calculus-and-semantics/04-generations-and-recursion-part2.md), [targets §4.4](https://github.com/ZedPL/zedc/blob/v0.9.0/design/05-compilation-and-runtime/04-codegen-and-targets.md)). Inside a lattice `fix`, readers need not wait for writers, since it may run chaotically or as a wavefront, and reactive waves fire barriers only at non-monotone nodes ([runtime §5.2](https://github.com/ZedPL/zedc/blob/v0.9.0/design/05-compilation-and-runtime/05-runtime-and-parallelism.md)). In-place updates are guaranteed only implicitly: generation loops overwrite in place when every read precedes the write, and other reuse failures are remarks that never become errors ([diagnostics](https://github.com/ZedPL/zedc/blob/v0.9.0/design/04-type-system-and-verification/07-diagnostics-and-repairs.md)). The kernel calculus gives a typing rule for each generator and a 28-law catalogue ([kernel calculus](https://github.com/ZedPL/zedc/blob/v0.9.0/design/03-core-calculus-and-semantics/01-kernel-calculus.md)). Tensor sizes may be expressions, `_` or size variables, a mismatch is a type error, broadcasting is absent by design, and maps serve as sparse families ([tensor rule §8.4](https://github.com/ZedPL/zedc/blob/v0.9.0/design/04-type-system-and-verification/05-numerics-and-approx.md)). On a cluster, wave lineage and `#idempotent(key)` port writes deduplicate across crashes and retries, and every cross-node edge carries `#lost` ([runtime §5.3](https://github.com/ZedPL/zedc/blob/v0.9.0/design/05-compilation-and-runtime/05-runtime-and-parallelism.md)).
 
 These remain open and are worth asking Luke:
 
