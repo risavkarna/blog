@@ -27,8 +27,6 @@ const { cover, widths, sizes, labelled, first } = Astro.props;
       class:list={['picture', { labelled }]}
     />
   ) : (
-    <div class="picture" aria-hidden="true">
-      risav.dev
-    </div>
+    <div class="picture absent" aria-hidden="true" />
   )
 }

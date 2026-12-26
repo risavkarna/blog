@@ -150,17 +150,24 @@ h1 {
   margin-top: 0.35rem;
 }
 .picture {
-  align-items: center;
   aspect-ratio: 40 / 21;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
-  color: var(--quiet);
-  display: flex;
+  display: block;
   height: auto;
-  justify-content: center;
   object-fit: cover;
   width: 100%;
+}
+/* An essay without a cover, such as the one on absence, shows a faint shadow where it would be. */
+.picture.absent {
+  background: rgb(0 0 0 / 0.12);
+  border-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  .picture.absent {
+    background: rgb(0 0 0 / 0.35);
+  }
 }
 /* Everything on the front page hangs from the same three columns. */
 :is(.front, .banner, .grid) {
@@ -200,7 +207,6 @@ h1 {
 .latest .picture {
   border-radius: 0.5rem;
   flex: none;
-  font-size: 0.85rem;
   width: 7rem;
 }
 /* The band runs the full width of the window, so its text keeps to the page's edges. */
