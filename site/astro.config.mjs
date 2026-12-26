@@ -15,6 +15,13 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
   experimental: { clientPrerender: true },
   fonts,
+  image: {
+    service: {
+      entrypoint: 'astro/assets/services/sharp',
+      // Encodes nearly seven times faster than the default effort of 4, for files 2% larger.
+      config: { avif: { effort: 2 } },
+    },
+  },
   integrations: [sitemap()],
   markdown: {
     processor: satteri({
