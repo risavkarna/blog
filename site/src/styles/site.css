@@ -33,10 +33,9 @@ body {
   background: var(--ground);
   color: var(--ink);
   font:
-    1.1875rem/1.7 'Source Serif 4 Variable',
-    'Mukta',
-    Georgia,
-    serif;
+    1.1875rem/1.7 var(--font-devanagari),
+    var(--font-serif-more),
+    var(--font-serif);
   overflow-wrap: break-word;
 }
 .top,
