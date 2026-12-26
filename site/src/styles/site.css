@@ -103,12 +103,6 @@ h1 {
   font-size: 1.3rem;
   margin-block: 0.75rem 1.5rem;
 }
-.series {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: 1rem;
-}
 .about {
   margin-block: 1.25rem 2rem;
 }
@@ -195,57 +189,85 @@ h1 {
   object-fit: cover;
   width: 100%;
 }
-.front {
+/* Everything on the front page hangs from the same three columns. */
+:is(.front, .banner, .grid) {
+  column-gap: 2.5rem;
   display: grid;
-  gap: 2rem 3rem;
+}
+.picture.labelled {
+  object-position: right top;
+}
+.front {
+  row-gap: 2rem;
 }
 .pinned h2 {
   font-size: clamp(1.6rem, 5vw, 2.2rem);
 }
 .latest {
+  display: grid;
+  gap: 1.25rem;
   list-style: none;
   padding: 0;
 }
 .latest li {
   align-items: start;
-  border-bottom: 1px solid var(--line);
   display: flex;
   gap: 1.25rem;
   justify-content: space-between;
-  padding-block: 1.1rem;
 }
-.latest li:first-child {
-  padding-top: 0;
-}
-.latest li:last-child {
-  border-bottom: 0;
+.latest li + li {
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
 }
 .latest h2 {
   font-size: 1.15rem;
+  /* Level with the top of the picture. */
+  margin-top: -0.2rem;
 }
 .latest .picture {
   border-radius: 0.5rem;
   flex: none;
+  font-size: 0.85rem;
   width: 7rem;
 }
-.about-me {
+/* The band runs the full width of the window, so its text keeps to the page's edges. */
+.banner {
+  align-items: first baseline;
   background: var(--panel);
-  border-radius: 0.75rem;
+  box-shadow: 0 0 0 100vmax var(--panel);
+  clip-path: inset(0 -100vmax);
   margin-block: 2.5rem;
-  padding: 1.5rem;
+  padding-block: 2rem;
+  row-gap: 1.75rem;
 }
-.about-me h1 {
+.banner h1 {
   font-size: 1.6rem;
 }
-.about-me .lede {
-  font-size: 1.15rem;
-  margin-block: 0.25rem 1rem;
+.banner h2 {
+  color: var(--quiet);
+  font-size: 1rem;
+}
+.banner p {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin-top: 0.4rem;
 }
 .grid {
-  display: grid;
-  gap: 2.5rem;
   list-style: none;
   padding: 0;
+}
+/* Pictures, titles, subtitles and dates each share a line across a row of cards. */
+.grid li,
+.grid .card {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+}
+.grid .card {
+  padding-bottom: 2.75rem;
+}
+.grid .meta {
+  grid-row: 4;
 }
 @media (min-width: 40rem) {
   .grid {
@@ -253,15 +275,18 @@ h1 {
   }
 }
 @media (min-width: 60rem) {
-  .front {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  }
-  .about-me {
-    margin-block: 3.5rem;
-    padding: 2rem 2.5rem;
-  }
-  .grid {
+  :is(.front, .banner, .grid) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pinned {
+    grid-column: span 2;
+  }
+  .latest {
+    grid-auto-rows: 1fr;
+  }
+  .banner {
+    margin-block: 3rem;
+    padding-block: 2.5rem;
   }
 }
 

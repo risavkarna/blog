@@ -6,11 +6,13 @@ interface Props {
   cover?: ImageMetadata;
   widths: number[];
   sizes: string;
+  /** Crops from the left and bottom, to keep the label in the top right corner. */
+  labelled?: boolean;
   /** For the picture at the top of the page. */
   first?: boolean;
 }
 
-const { cover, widths, sizes, first } = Astro.props;
+const { cover, widths, sizes, labelled, first } = Astro.props;
 ---
 
 {
@@ -22,7 +24,7 @@ const { cover, widths, sizes, first } = Astro.props;
       sizes={sizes}
       loading={first ? 'eager' : 'lazy'}
       fetchpriority={first ? 'high' : undefined}
-      class="picture"
+      class:list={['picture', { labelled }]}
     />
   ) : (
     <div class="picture" aria-hidden="true">

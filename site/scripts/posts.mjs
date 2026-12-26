@@ -30,6 +30,8 @@ function parse(text) {
 
 await mkdir(imagesDir, { recursive: true });
 const saved = new Set(await readdir(imagesDir));
+/** Covers with the label for how Claude took part, each named like the cover it stands in for. */
+const labelled = new Set(await readdir(join(imagesDir, 'labelled')));
 
 /** Each upload has its own address, so a file name never needs downloading twice. */
 async function image(url) {
@@ -83,6 +85,8 @@ async function convert({ fields, body }) {
     text = text.replaceAll(`](${url})`, `](${await image(url)})`);
   }
   const own = extras.covers[fields.slug];
+  const cover = fields.cover ? await image(fields.cover) : own && `../../../../images/${own}`;
+  const label = cover && labelled.has(basename(cover));
   const head = {
     title: fields.title,
     subtitle: extras.subtitles[fields.slug],
@@ -91,7 +95,8 @@ async function convert({ fields, body }) {
     seoTitle: fields.seoTitle?.trim(),
     description: fields.seoDescription,
     canonical: fields.canonical,
-    cover: fields.cover ? await image(fields.cover) : own && `../../../../images/${own}`,
+    cover: label ? `../../../../images/labelled/${basename(cover)}` : cover,
+    labelled: label,
     share: fields.ogImage && (await image(fields.ogImage)),
     lang: fields.slug.endsWith('-nep') ? 'ne' : undefined,
   };

@@ -15,6 +15,7 @@ const posts = defineCollection({
       description: z.string().optional(),
       canonical: z.url().optional(),
       cover: image().optional(),
+      labelled: z.boolean().optional(),
       share: image().optional(),
       lang: z.string().optional(),
     }),
