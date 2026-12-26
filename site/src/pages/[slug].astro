@@ -1,11 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
+import Comments from '@/components/Comments.astro';
 import Page from '@/layouts/Page.astro';
+import { checkSlugs } from '@/lib/comments';
 import { getPosts, showDate } from '@/lib/posts';
 
 export async function getStaticPaths() {
-  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = await getPosts();
+  checkSlugs(posts.map((post) => post.id));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 const { post } = Astro.props;
@@ -58,5 +62,6 @@ const data = {
     }
     <div class="essay"><Content /></div>
   </article>
+  <Comments slug={post.id} />
   <p class="back" lang="en"><a href="/">All essays</a></p>
 </Page>

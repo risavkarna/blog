@@ -3,7 +3,7 @@
  * source in src/content/posts (which is generated and never committed).
  *
  * Images live in /images. One that isn't there yet, from a new or edited post, is downloaded from
- * Hashnode into it, and the workflow commits it, so the site never depends on Hashnode's servers.
+ * Hashnode into it, and a weekly workflow commits it. The site itself never loads images from Hashnode.
  */
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';

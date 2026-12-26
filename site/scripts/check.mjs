@@ -2,7 +2,7 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import redirects from '../redirects.json' with { type: 'json' };
+import vercel from '../../vercel.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const dist = join(root, 'site/dist');
@@ -17,8 +17,9 @@ for (const file of (await readdir(root)).filter((name) => name.endsWith('.md')))
   const slug = /^slug: (\S+)$/m.exec((await readFile(join(root, file), 'utf8')).split('\n---\n')[0]);
   if (slug && !(await exists(join(dist, `${slug[1]}.html`)))) problems.push(`No page for /${slug[1]}`);
 }
-for (const from of Object.keys(redirects)) {
-  if (!(await exists(join(dist, `${from}.html`)))) problems.push(`No redirect at ${from}`);
+for (const { source, destination } of vercel.redirects) {
+  const page = destination === '/' ? '/index' : destination;
+  if (!(await exists(join(dist, `${page}.html`)))) problems.push(`${source} forwards to a missing page`);
 }
 for (const file of (await readdir(dist)).filter((name) => name.endsWith('.html'))) {
   const html = await readFile(join(dist, file), 'utf8');
@@ -26,7 +27,10 @@ for (const file of (await readdir(dist)).filter((name) => name.endsWith('.html')
   for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"/][^"]*|\/)"/g)) {
     const path = link.replace(/[?#].*$/, '');
     const found =
-      path === '/' || (await exists(join(dist, path))) || (await exists(join(dist, `${path}.html`)));
+      path === '/' ||
+      vercel.redirects.some(({ source }) => source === path) ||
+      (await exists(join(dist, path))) ||
+      (await exists(join(dist, `${path}.html`)));
     if (!found) problems.push(`${file} links to ${path}, which is missing`);
   }
 }

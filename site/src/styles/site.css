@@ -157,6 +157,49 @@ h1 {
   padding-top: 1.25rem;
 }
 
+.comments {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+}
+.comments h2 {
+  font-size: 1.35rem;
+}
+.comments h2 ~ *,
+.giscus > * + * {
+  margin-top: 1rem;
+}
+.comments p {
+  color: var(--quiet);
+  font-size: 1.05rem;
+}
+.threads {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.comments button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 0.5rem 1.1rem;
+}
+.comments button:hover {
+  border-color: var(--link);
+}
+.comments button:disabled {
+  color: var(--quiet);
+  cursor: default;
+}
+.giscus iframe {
+  border: 0;
+  width: 100%;
+}
+
 .essay {
   margin-top: 2.5rem;
 }

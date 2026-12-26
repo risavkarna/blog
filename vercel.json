@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd site && npm ci",
+  "buildCommand": "cd site && npm run build",
+  "outputDirectory": "site/dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/introducing-nepwork-ck5294zz401bvmus1p2oskup0",
+      "destination": "/introducing-nepwork",
+      "permanent": true
+    },
+    {
+      "source": "/mathematics-architecture-and-processes-ck5ic92qa03jzqks1l2gv7lob",
+      "destination": "/mathematics-architecture-and-processes",
+      "permanent": true
+    },
+    {
+      "source": "/covid-19-simulation-for-nepal-a-call-for-collaboration-ck85cqi1l0089zbs1bhjyawxd",
+      "destination": "/covid-19-simulation-for-nepal-a-call-for-collaboration",
+      "permanent": true
+    },
+    { "source": "/archive", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+      ]
+    }
+  ]
+}
