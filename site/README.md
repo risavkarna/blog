@@ -4,7 +4,8 @@ The site at [risav.dev](https://risav.dev), built with Astro from the posts at t
 repository and served by Vercel.
 
 - **Publishing:** write on Hashnode as before. Its backup commits the post to `master`, and
-  Vercel builds and deploys the site, as set up in `vercel.json`. An edit made straight to a post's file
+  Vercel builds and deploys the site, as set up in `vercel.json`. The Vercel project's root directory is `site`, with files outside it
+  included, since the posts and images are there. An edit made straight to a post's file
   here is also published, until Hashnode next writes that file.
 - **Addresses:** a post's `slug` is its address, so `slug: pens` is served at `/pens`. Old addresses
   that forward to a post are in `vercel.json`.
