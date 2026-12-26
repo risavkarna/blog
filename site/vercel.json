@@ -22,7 +22,10 @@
       "destination": "/covid-19-simulation-for-nepal-a-call-for-collaboration",
       "permanent": true
     },
-    { "source": "/archive", "destination": "/", "permanent": true }
+    { "source": "/archive", "destination": "/", "permanent": true },
+    { "source": "/page/home", "destination": "/", "permanent": true },
+    { "source": "/tag/:tag", "destination": "/", "permanent": true },
+    { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true }
   ],
   "headers": [
     {
