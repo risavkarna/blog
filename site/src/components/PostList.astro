@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { showDate } from '@/lib/posts';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  /** Under a year's heading the year itself is left out. */
+  year?: boolean;
+}
+
+const { posts, year } = Astro.props;
+---
+
+<ol class="posts">
+  {
+    posts.map(({ id, data }) => (
+      <li>
+        <a href={`/${id}`} lang={data.lang}>
+          {data.title}
+        </a>
+        <time datetime={data.date.toISOString()}>
+          {showDate(data.date, {
+            day: 'numeric',
+            month: 'short',
+            year: year ? 'numeric' : undefined,
+          })}
+        </time>
+      </li>
+    ))
+  }
+</ol>

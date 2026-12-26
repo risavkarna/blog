@@ -18,10 +18,10 @@ for (const file of (await readdir(root)).filter((name) => name.endsWith('.md')))
   if (slug && !(await exists(join(dist, `${slug[1]}.html`)))) problems.push(`No page for /${slug[1]}`);
 }
 for (const { source, destination } of vercel.redirects) {
-  const page = destination === '/' ? '/index' : destination;
-  if (!(await exists(join(dist, `${page}.html`)))) problems.push(`${source} forwards to a missing page`);
+  const page = destination === '/' ? '/index.html' : destination;
+  if (!(await exists(join(dist, page))) && !(await exists(join(dist, `${page}.html`)))) problems.push(`${source} forwards to a missing page`);
 }
-for (const file of (await readdir(dist)).filter((name) => name.endsWith('.html'))) {
+for (const file of (await readdir(dist, { recursive: true })).filter((name) => name.endsWith('.html'))) {
   const html = await readFile(join(dist, file), 'utf8');
   if (/src="https:\/\/cdn\.hashnode\.com/.test(html)) problems.push(`${file} loads a Hashnode image`);
   for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"/][^"]*|\/)"/g)) {

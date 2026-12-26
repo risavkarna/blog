@@ -1,0 +1,71 @@
+{
+  "thinking-anarchitecture": {
+    "title": "An Architecture",
+    "about": "This series follows the architecture of systems that many parties build and keep together, from the interfaces of a library or a UI up to the records each party keeps for itself and the laws that hold across all of them together. It began in 2020 with Anarchitecture, on teams that reach consensus without managers, and with posts on the architecture of mathematics, types of types and behaviour specs. In 2026 it publishes the research grid I drew in 2014 in The Matrix and walks it one column at a time, writes Given, When and Then as laws with their quantifiers and proofs in Specs as Laws, asks in What We Keep Or Seal which social facts need someone with the standing to seal them, and traces my data work from array tiles in Bremen to category-theoretic databases in Towards A Compositional Data Architecture. The code is in TypeScript, Svelte, ReactiveScript, Scala and SQL, with proofs in Idris 2 and Lean 4.",
+    "posts": [
+      "zed",
+      "vt",
+      "db",
+      "intro",
+      "welcome",
+      "feedback",
+      "databases",
+      "prelude",
+      "specs-as-laws",
+      "matrix-minds",
+      "matrix-computation",
+      "matrix-language",
+      "matrix",
+      "map-iv-mathematics-as-a-language-i",
+      "behavior-specs-specs",
+      "suggestions-from-papa",
+      "anarchitecture-and-skunkworks",
+      "map-iii-types-of-types-ii",
+      "map-iii-types-of-types",
+      "mathematics-anarchitecture-and-processes",
+      "mathematics-architecture-and-processes",
+      "anarchitecture"
+    ]
+  },
+  "timescape-maps": {
+    "title": "Timescape Maps",
+    "about": "This series explores the idea of landscapes, timescapes and maps to explore alt-spaces.",
+    "posts": [
+      "pens",
+      "timescapes",
+      "time-iii",
+      "ww-ii-and-ww-covid-diffs-and-parallels",
+      "time-ii",
+      "time-i"
+    ]
+  },
+  "uk-di": {
+    "title": "Unified and Decentralized",
+    "about": "Large scale knowledge engineering and unified data access architecture for distributed intelligence and data sovereignty.",
+    "posts": [
+      "unified-knowledge-access-distributed-intelligence",
+      "amnesiac-apes-wearing-rags",
+      "socioware",
+      "socioware-nep"
+    ]
+  },
+  "tao-code-zen": {
+    "title": "Mountains & Software: Tao of Code Zen",
+    "about": "This series explores meta-programming, abstract syntax trees, and code-generators. Code snippets are from in-production software stacks I have built for my enterprise cloud automation and CI/CD integration use-cases so far.",
+    "posts": ["mountains-software-up-similar-peaks", "mt-kolmogorov-a-complex-climb"]
+  },
+  "ana-tutorials": {
+    "title": "Ana Tutorials",
+    "about": "In this series, we will cover various tutorials and choose-your-own-adventure style toy projects for learning about architecture and computer science.",
+    "posts": [
+      "more-slide-y-thinking",
+      "slide-y-thin-king",
+      "a-stack-attack",
+      "prox-e",
+      "the-couch-and-the-potato",
+      "socioware-specs-high-hopes",
+      "viva-la-scala",
+      "play-with-spring-and-angular-getting-started"
+    ]
+  }
+}

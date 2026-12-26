@@ -103,6 +103,15 @@ h1 {
   font-size: 1.3rem;
   margin-block: 0.75rem 1.5rem;
 }
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1rem;
+}
+.about {
+  margin-block: 1.25rem 2rem;
+}
 .year {
   margin-top: 3rem;
 }
@@ -110,13 +119,13 @@ h1 {
   color: var(--quiet);
   font-size: 1rem;
 }
-.year ol {
+.posts {
   border-top: 1px solid var(--line);
   list-style: none;
   margin-top: 0.5rem;
   padding: 0;
 }
-.year li {
+.posts li {
   align-items: baseline;
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -125,15 +134,15 @@ h1 {
   line-height: 1.4;
   padding-block: 0.7rem;
 }
-.year li a {
+.posts li a {
   color: var(--ink);
   text-decoration: none;
 }
-.year li a:hover {
+.posts li a:hover {
   color: var(--link);
   text-decoration: underline;
 }
-.year time,
+.posts time,
 .date {
   color: var(--quiet);
   flex: none;

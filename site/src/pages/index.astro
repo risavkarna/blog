@@ -1,6 +1,8 @@
 ---
+import PostList from '@/components/PostList.astro';
 import Page from '@/layouts/Page.astro';
 import { getPosts, showDate } from '@/lib/posts';
+import allSeries from '../../series.json';
 
 const years = Map.groupBy(await getPosts(), ({ data }) =>
   showDate(data.date, { year: 'numeric' }),
@@ -17,22 +19,15 @@ const years = Map.groupBy(await getPosts(), ({ data }) =>
     There are two ways in. <a href="/welcome">Welcome</a> is for social thinkers and philosophers, and{' '}
     <a href="/intro">Intro</a> is for engineers and builders.
   </p>
+  <p class="series">
+    Series:{' '}
+    {Object.entries(allSeries).map(([slug, { title }]) => <a href={`/series/${slug}`}>{title}</a>)}
+  </p>
   {
     [...years].map(([year, posts]) => (
       <section class="year">
         <h2>{year}</h2>
-        <ol>
-          {posts.map(({ id, data }) => (
-            <li>
-              <a href={`/${id}`} lang={data.lang}>
-                {data.title}
-              </a>
-              <time datetime={data.date.toISOString()}>
-                {showDate(data.date, { day: 'numeric', month: 'short' })}
-              </time>
-            </li>
-          ))}
-        </ol>
+        <PostList posts={posts} />
       </section>
     ))
   }

@@ -1,0 +1,31 @@
+---
+import PostList from '@/components/PostList.astro';
+import Page from '@/layouts/Page.astro';
+import { getPosts } from '@/lib/posts';
+import allSeries from '../../../series.json';
+
+export async function getStaticPaths() {
+  const posts = new Map((await getPosts()).map((post) => [post.id, post]));
+  return Object.entries(allSeries).map(([series, { title, about, posts: slugs }]) => ({
+    params: { series },
+    props: {
+      title,
+      about,
+      posts: slugs.map((slug) => {
+        const post = posts.get(slug);
+        if (!post) throw new Error(`series.json: no essay at ${slug}, in ${series}`);
+        return post;
+      }),
+    },
+  }));
+}
+
+const { title, about, posts } = Astro.props;
+---
+
+<Page title={title} description={about.split('. ')[0]}>
+  <h1>{title}</h1>
+  <p class="about">{about}</p>
+  <PostList posts={posts} year />
+  <p class="back"><a href="/">All essays</a></p>
+</Page>
