@@ -2,7 +2,7 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vercel from '../../vercel.json' with { type: 'json' };
+import vercel from '../vercel.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const dist = join(root, 'site/dist');
