@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Comments from '@/components/Comments.astro';
 import Page from '@/layouts/Page.astro';
@@ -52,13 +52,14 @@ const data = {
     </p>
     {
       cover && (
-        <Image
+        <Picture
           src={cover}
+          formats={['avif']}
+          fallbackFormat="webp"
           alt=""
           widths={[480, 768, 1200, 1600]}
           sizes="(min-width: 46rem) 44rem, 100vw"
-          loading="eager"
-          fetchpriority="high"
+          priority
           class="cover"
         />
       )
