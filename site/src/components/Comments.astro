@@ -1,5 +1,5 @@
 ---
-import { getGiscus, getThreads } from '@/lib/comments';
+import { getThreads, giscus } from '@/lib/comments';
 
 interface Props {
   slug: string;
@@ -7,41 +7,36 @@ interface Props {
 
 const { slug } = Astro.props;
 const threads = getThreads(slug);
-const giscus = await getGiscus();
 ---
 
-{
-  (giscus || threads.length > 0) && (
-    <section class="comments" lang="en">
-      <h2>Comments</h2>
-      {threads.length > 0 && (
-        <p>
-          Reply wherever you prefer:
-          <span class="threads">
-            {threads.map(({ name, url }) => (
-              <a href={url}>{name}</a>
-            ))}
-            {giscus && <span>or here, with a GitHub account.</span>}
-          </span>
-        </p>
-      )}
-      {giscus && (
-        <div
-          class="giscus"
-          id="comments"
-          data-repo={giscus.repo}
-          data-repo-id={giscus.repoId}
-          data-category={giscus.category}
-          data-category-id={giscus.categoryId}
-          data-term={`risav.dev/${slug}`}
-        >
-          <button type="button">Show comments</button>
-          {threads.length === 0 && <p>Commenting here needs a GitHub account.</p>}
-        </div>
-      )}
-    </section>
-  )
-}
+<section class="comments" lang="en">
+  <h2>Comments</h2>
+  {
+    threads.length > 0 && (
+      <p>
+        Reply wherever you prefer:
+        <span class="threads">
+          {threads.map(({ name, url }) => (
+            <a href={url}>{name}</a>
+          ))}
+          <span>or here, with a GitHub account.</span>
+        </span>
+      </p>
+    )
+  }
+  <div
+    class="giscus"
+    id="comments"
+    data-repo={giscus.repo}
+    data-repo-id={giscus.repoId}
+    data-category={giscus.category}
+    data-category-id={giscus.categoryId}
+    data-term={`risav.dev/${slug}`}
+  >
+    <button type="button">Show comments</button>
+    {threads.length === 0 && <p>Commenting here needs a GitHub account.</p>}
+  </div>
+</section>
 
 <script>
   // Giscus loads from giscus.app only when a reader asks for it, or comes back from signing in.

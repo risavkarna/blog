@@ -18,9 +18,8 @@ repository and served by Vercel.
   ones, and `.github/workflows/images.yml` commits them once a week.
 - **Comments:** readers comment through [Giscus](https://giscus.app), which keeps them in this
   repository's Discussions, under Announcements. It loads when a reader asks for it. It needs
-  Discussions turned on and the [Giscus app](https://github.com/apps/giscus) installed here, and is
-  left out of the pages until then. To also link an essay's posts elsewhere, add
-  them to `comments.json`; each network is optional:
+  Discussions turned on and the [Giscus app](https://github.com/apps/giscus) installed here. To
+  also link an essay's posts elsewhere, add them to `comments.json`; each network is optional:
 
   ```json
   {
