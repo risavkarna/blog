@@ -1,0 +1,39 @@
+---
+import Page from '@/layouts/Page.astro';
+import { getPosts, showDate } from '@/lib/posts';
+
+const years = Map.groupBy(await getPosts(), ({ data }) =>
+  showDate(data.date, { year: 'numeric' }),
+);
+---
+
+<Page
+  title="Risav Karna"
+  description="Essays by Risav Karna on collaborative systems, data, mathematics and time."
+>
+  <h1>Risav Karna</h1>
+  <p class="lede">Essays on collaborative systems, data, mathematics and time.</p>
+  <p>
+    There are two ways in. <a href="/welcome">Welcome</a> is for social thinkers and philosophers, and{' '}
+    <a href="/intro">Intro</a> is for engineers and builders.
+  </p>
+  {
+    [...years].map(([year, posts]) => (
+      <section class="year">
+        <h2>{year}</h2>
+        <ol>
+          {posts.map(({ id, data }) => (
+            <li>
+              <a href={`/${id}`} lang={data.lang}>
+                {data.title}
+              </a>
+              <time datetime={data.date.toISOString()}>
+                {showDate(data.date, { day: 'numeric', month: 'short' })}
+              </time>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Page>

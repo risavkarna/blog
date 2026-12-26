@@ -1,0 +1,37 @@
+# risav.dev
+
+The site at [risav.dev](https://risav.dev), built with Astro from the posts at the top of this
+repository and served by Vercel.
+
+- **Publishing:** write on Hashnode as before. Its backup commits the post to `master`, and
+  Vercel builds and deploys the site, as set up in `vercel.json`. An edit made straight to a post's file
+  here is also published, until Hashnode next writes that file.
+- **Addresses:** a post's `slug` is its address, so `slug: pens` is served at `/pens`. Old addresses
+  that forward to a post are in `vercel.json`.
+- **Images:** every image a post uses from Hashnode is kept in `/images`. The build downloads new
+  ones, and `.github/workflows/images.yml` commits them once a week.
+- **Comments:** readers comment through [Giscus](https://giscus.app), which keeps them in this
+  repository's Discussions, under Announcements. It loads when a reader asks for it. It needs
+  Discussions turned on and the [Giscus app](https://github.com/apps/giscus) installed here, and is
+  left out of the pages until then. To also link an essay's posts elsewhere, add
+  them to `comments.json`; each network is optional:
+
+  ```json
+  {
+    "pens": {
+      "x": "https://x.com/…",
+      "mastodon": "https://…",
+      "linkedin": "https://www.linkedin.com/…"
+    }
+  }
+  ```
+
+- **Checks:** the build fails, and nothing is deployed, if a post, redirect, image or link between
+  posts is missing.
+
+```sh
+cd site
+npm ci
+npm run dev     # http://localhost:4321
+npm run build   # build into dist, then run the checks
+```

@@ -1,0 +1,325 @@
+:root {
+  --ground: #faf7f0;
+  --panel: #f1ecdf;
+  --line: #ddd5c3;
+  --ink: #1c2338;
+  --quiet: #5d6070;
+  --link: #8a5a00;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0e1526;
+    --panel: #182138;
+    --line: #2c3753;
+    --ink: #ece8dd;
+    --quiet: #a9aebf;
+    --link: #e2b659;
+    color-scheme: dark;
+  }
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    1.1875rem/1.7 'Source Serif 4 Variable',
+    'Mukta',
+    Georgia,
+    serif;
+  overflow-wrap: break-word;
+}
+.top,
+main {
+  margin-inline: auto;
+  max-width: 46rem;
+  padding-inline: 1rem;
+}
+main {
+  padding-block: 3rem 5rem;
+}
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 7vw, 2.9rem);
+  letter-spacing: -0.015em;
+}
+
+.top {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+}
+.top a {
+  color: var(--quiet);
+  font-size: 1rem;
+  text-decoration: none;
+}
+.top a:hover {
+  color: var(--link);
+}
+.top .name {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.top nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.lede {
+  color: var(--quiet);
+  font-size: 1.3rem;
+  margin-block: 0.75rem 1.5rem;
+}
+.year {
+  margin-top: 3rem;
+}
+.year h2 {
+  color: var(--quiet);
+  font-size: 1rem;
+}
+.year ol {
+  border-top: 1px solid var(--line);
+  list-style: none;
+  margin-top: 0.5rem;
+  padding: 0;
+}
+.year li {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 1.5rem;
+  justify-content: space-between;
+  line-height: 1.4;
+  padding-block: 0.7rem;
+}
+.year li a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.year li a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+.year time,
+.date {
+  color: var(--quiet);
+  flex: none;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  margin-top: 0.75rem;
+}
+.cover {
+  border-radius: 0.5rem;
+  display: block;
+  height: auto;
+  margin-top: 2rem;
+  width: 100%;
+}
+.back {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+}
+
+.comments {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+}
+.comments h2 {
+  font-size: 1.35rem;
+}
+.comments h2 ~ *,
+.giscus > * + * {
+  margin-top: 1rem;
+}
+.comments p {
+  color: var(--quiet);
+  font-size: 1.05rem;
+}
+.threads {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.comments button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 0.5rem 1.1rem;
+}
+.comments button:hover {
+  border-color: var(--link);
+}
+.comments button:disabled {
+  color: var(--quiet);
+  cursor: default;
+}
+.giscus iframe {
+  border: 0;
+  width: 100%;
+}
+
+.essay {
+  margin-top: 2.5rem;
+}
+.essay > * + * {
+  margin-top: 1.3em;
+}
+.essay h2 {
+  font-size: 1.65rem;
+}
+.essay h3 {
+  font-size: 1.35rem;
+}
+.essay h4 {
+  font-size: 1.15rem;
+}
+.essay h5,
+.essay h6 {
+  font-size: 1rem;
+}
+.essay > :is(h2, h3, h4, h5, h6) {
+  margin-top: 2em;
+}
+.essay > :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0.7em;
+}
+.essay :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+.essay li + li,
+.essay li > * + * {
+  margin-top: 0.5em;
+}
+.essay blockquote {
+  border-inline-start: 3px solid var(--link);
+  color: var(--quiet);
+  padding-inline-start: 1.25rem;
+}
+.essay blockquote > * + * {
+  margin-top: 0.8em;
+}
+.essay img {
+  border-radius: 0.5rem;
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  max-width: 100%;
+}
+/* Wikipedia's formulas are black drawings on a clear ground. */
+.essay img[src*='/math/render/'] {
+  background: #fff;
+  padding: 0.75rem;
+}
+.essay iframe {
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0.5rem;
+  display: block;
+  width: 100%;
+}
+.essay hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.essay code {
+  background: var(--panel);
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  padding: 0.1em 0.3em;
+}
+.essay pre {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+}
+.essay pre code {
+  background: none;
+  font-size: inherit;
+  padding: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .essay .astro-code,
+  .essay .astro-code span {
+    background-color: var(--shiki-dark-bg) !important;
+    color: var(--shiki-dark) !important;
+  }
+}
+/* Wide tables and formulas scroll inside themselves, so the page never scrolls sideways. */
+.essay table {
+  border-collapse: collapse;
+  display: block;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 100%;
+  /* Hashnode writes a fixed width into some of its tables. */
+  min-width: 0 !important;
+  overflow-x: auto;
+}
+.essay :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  min-width: 7rem;
+  padding: 0.6rem 1rem 0.6rem 0;
+  text-align: start;
+  vertical-align: top;
+}
+.essay math[display='block'] {
+  display: block math;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.5rem;
+}
+.essay [data-node-type='callout'],
+.essay details {
+  background: var(--panel);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+.essay [data-node-type='callout'] {
+  display: flex;
+  gap: 0.75rem;
+}
