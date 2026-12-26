@@ -112,13 +112,6 @@ h1 {
 .about {
   margin-block: 1.25rem 2rem;
 }
-.year {
-  margin-top: 3rem;
-}
-.year h2 {
-  color: var(--quiet);
-  font-size: 1rem;
-}
 .posts {
   border-top: 1px solid var(--line);
   list-style: none;
@@ -148,6 +141,128 @@ h1 {
   flex: none;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* The front page: the pinned essay beside the latest four, then a grid of the rest. */
+.wide :is(.top, main) {
+  max-width: 72rem;
+}
+.wide main {
+  padding-top: 1.5rem;
+}
+.card a,
+.latest a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.card a:hover,
+.latest a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+.card,
+.latest li {
+  position: relative;
+}
+/* The whole card opens the essay. */
+.card a::after,
+.latest a::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+.card h2 {
+  font-size: 1.3rem;
+  margin-top: 0.9rem;
+}
+.card p,
+.latest p {
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-top: 0.35rem;
+}
+.picture {
+  align-items: center;
+  aspect-ratio: 40 / 21;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  color: var(--quiet);
+  display: flex;
+  height: auto;
+  justify-content: center;
+  object-fit: cover;
+  width: 100%;
+}
+.front {
+  display: grid;
+  gap: 2rem 3rem;
+}
+.pinned h2 {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+}
+.latest {
+  list-style: none;
+  padding: 0;
+}
+.latest li {
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 1.25rem;
+  justify-content: space-between;
+  padding-block: 1.1rem;
+}
+.latest li:first-child {
+  padding-top: 0;
+}
+.latest li:last-child {
+  border-bottom: 0;
+}
+.latest h2 {
+  font-size: 1.15rem;
+}
+.latest .picture {
+  border-radius: 0.5rem;
+  flex: none;
+  width: 7rem;
+}
+.about-me {
+  background: var(--panel);
+  border-radius: 0.75rem;
+  margin-block: 2.5rem;
+  padding: 1.5rem;
+}
+.about-me h1 {
+  font-size: 1.6rem;
+}
+.about-me .lede {
+  font-size: 1.15rem;
+  margin-block: 0.25rem 1rem;
+}
+.grid {
+  display: grid;
+  gap: 2.5rem;
+  list-style: none;
+  padding: 0;
+}
+@media (min-width: 40rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 60rem) {
+  .front {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+  .about-me {
+    margin-block: 3.5rem;
+    padding: 2rem 2.5rem;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .date {

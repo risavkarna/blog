@@ -8,6 +8,8 @@ const posts = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      subtitle: z.string().optional(),
+      minutes: z.number(),
       date: z.coerce.date(),
       seoTitle: z.string().optional(),
       description: z.string().optional(),

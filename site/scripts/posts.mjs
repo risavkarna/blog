@@ -8,6 +8,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import extras from '../extras.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const imagesDir = join(root, 'images');
@@ -58,6 +59,12 @@ const video = (url) => {
   return `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube video" loading="lazy" allowfullscreen></iframe>`;
 };
 
+/** Hashnode counts about 195 words a minute. */
+const minutes = (body) => {
+  const words = body.replace(/\]\([^)]*\)|<[^>]+>/g, '').split(/\s+/).length;
+  return Math.max(1, Math.round(words / 195));
+};
+
 async function convert({ fields, body }) {
   const topHeading = body.split(fence).some((part, index) => index % 2 === 0 && /^# /m.test(part));
   let text = outsideCode(body, (prose) => {
@@ -75,13 +82,16 @@ async function convert({ fields, body }) {
   for (const [, url] of [...text.matchAll(/!\[[^\]]*\]\((https:\/\/cdn\.hashnode\.com\/[^\s)]+)\)/g)]) {
     text = text.replaceAll(`](${url})`, `](${await image(url)})`);
   }
+  const own = extras.covers[fields.slug];
   const head = {
     title: fields.title,
+    subtitle: extras.subtitles[fields.slug],
+    minutes: minutes(body),
     date: fields.datePublished,
     seoTitle: fields.seoTitle?.trim(),
     description: fields.seoDescription,
     canonical: fields.canonical,
-    cover: fields.cover && (await image(fields.cover)),
+    cover: fields.cover ? await image(fields.cover) : own && `../../../../images/${own}`,
     share: fields.ogImage && (await image(fields.ogImage)),
     lang: fields.slug.endsWith('-nep') ? 'ne' : undefined,
   };
@@ -101,6 +111,9 @@ for (const file of (await readdir(root)).filter((name) => name.endsWith('.md')))
   if (seen.has(slug)) throw new Error(`Two posts use the address /${slug}`);
   seen.add(slug);
   await writeFile(join(outDir, `${slug}.md`), await convert(post));
+}
+for (const slug of [extras.pinned, ...Object.keys(extras.covers), ...Object.keys(extras.subtitles)]) {
+  if (!seen.has(slug)) throw new Error(`extras.json: no essay at ${slug}`);
 }
 if (!seen.size) throw new Error('No posts found');
 console.log(`${seen.size} posts`);

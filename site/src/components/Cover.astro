@@ -1,0 +1,32 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  cover?: ImageMetadata;
+  widths: number[];
+  sizes: string;
+  /** For the picture at the top of the page. */
+  first?: boolean;
+}
+
+const { cover, widths, sizes, first } = Astro.props;
+---
+
+{
+  cover ? (
+    <Image
+      src={cover}
+      alt=""
+      widths={widths}
+      sizes={sizes}
+      loading={first ? 'eager' : 'lazy'}
+      fetchpriority={first ? 'high' : undefined}
+      class="picture"
+    />
+  ) : (
+    <div class="picture" aria-hidden="true">
+      risav.dev
+    </div>
+  )
+}

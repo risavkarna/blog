@@ -1,0 +1,41 @@
+{
+  "pinned": "socioware",
+  "covers": {
+    "intro": "intro-cover.png",
+    "welcome": "welcome-cover.png"
+  },
+  "subtitles": {
+    "a-stack-attack": "The ABC-XYZ of Tech Stacks",
+    "amnesiac-apes-wearing-rags": "Towards a substrate for distributed intelligence: Shared Epistemic Memory",
+    "anarchitecture": "Towards Streamlined Development in Post-Agile, Managerless Teams",
+    "anarchitecture-and-skunkworks": "A road map for research & development in the area of enterprise collaboration architecture, unified research & sharing of intellectual digital assets",
+    "databases": "Coming from array tiles in Bremen to category-theoretic databases",
+    "db": "Towards A Compositional Data Architecture, Part 3",
+    "feedback": "The ambitions and limits of two papers, from social ontology and politics to proofs and coalgebras",
+    "how-p2p-e-voting-fixes-e-voting-i": "Voting Without the Middleman",
+    "intro": "A start-here path through the essays, by what machines do with records",
+    "map-iii-types-of-types": "MetaTypes and ArcheTypes",
+    "matrix": "Giants and Atlases, a research map from 2014",
+    "matrix-computation": "The computation column: boxes, logs and merges that agree in any order",
+    "matrix-language": "The language column of the matrix, from a word to a collective rewriting its own core",
+    "matrix-minds": "The mind column, the three columns together, and the platform they add up to",
+    "more-slide-y-thinking": "Continuing with the same higher-order functions and first principles to make minimal slide-y sliders in vanilla JS",
+    "mountains-software-up-similar-peaks": "A Unified Approach to Data Access User Interfaces in Large Projects",
+    "mt-kolmogorov-a-complex-climb": "A minimalist approach to code-generation",
+    "papers": "The papers about collaboration, composition, and absence",
+    "pens": "Towards A Compositional Data Architecture, Part 2",
+    "prelude": "A prelude to Socioware, What Absence Costs and the matrix",
+    "slide-y-thin-king": "Functions, rings, modules, and a slide-y slider for learning the mathematics and beauty of hypertext, texts, language, and languages.",
+    "socioware": "Distributed Self-Organization via Monotone Collaborations",
+    "socioware-nep": "मोनोटोन सहकार्यमार्फत वितरित स्व-संगठन",
+    "specs-as-laws": "Given, When and Then propositions with their quantifiers and proofs",
+    "suggestions-from-papa": "Some 'best practices' are meant to be actually practiced",
+    "time-i": "A semantic crisis",
+    "time-ii": "An existential crisis",
+    "timescapes": "Agentic Development and Quantum Computing",
+    "unified-knowledge-access-distributed-intelligence": "Towards a unified access architecture for a civilization-scale knowledge base - Part 1",
+    "vt": "A voting CLI reimplemented & bisimulated to perf test the anarchitecture from Collaboration-is-Composition papers",
+    "welcome": "A start-here path through the essays, by the records people keep",
+    "zed": "Mutation kept private, monotone loops, native tensors and the algebra underneath"
+  }
+}

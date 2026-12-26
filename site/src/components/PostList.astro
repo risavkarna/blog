@@ -4,11 +4,9 @@ import { showDate } from '@/lib/posts';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
-  /** Under a year's heading the year itself is left out. */
-  year?: boolean;
 }
 
-const { posts, year } = Astro.props;
+const { posts } = Astro.props;
 ---
 
 <ol class="posts">
@@ -19,11 +17,7 @@ const { posts, year } = Astro.props;
           {data.title}
         </a>
         <time datetime={data.date.toISOString()}>
-          {showDate(data.date, {
-            day: 'numeric',
-            month: 'short',
-            year: year ? 'numeric' : undefined,
-          })}
+          {showDate(data.date, { day: 'numeric', month: 'short', year: 'numeric' })}
         </time>
       </li>
     ))

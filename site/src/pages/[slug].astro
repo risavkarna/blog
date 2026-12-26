@@ -13,7 +13,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { title, date, seoTitle, description, canonical, cover, share, lang } = post.data;
+const { title, subtitle, minutes, date, seoTitle, canonical, cover, share, lang } = post.data;
+const description = post.data.description ?? subtitle;
 const { Content } = await render(post);
 const data = {
   '@context': 'https://schema.org',
@@ -42,10 +43,12 @@ const data = {
   />
   <article>
     <h1>{title}</h1>
+    {subtitle && <p class="lede">{subtitle}</p>}
     <p class="date" lang="en">
       <time datetime={date.toISOString()}>
         {showDate(date, { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
+      {' '}· {minutes} min read
     </p>
     {
       cover && (

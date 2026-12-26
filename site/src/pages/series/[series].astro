@@ -26,6 +26,6 @@ const { title, about, posts } = Astro.props;
 <Page title={title} description={about.split('. ')[0]}>
   <h1>{title}</h1>
   <p class="about">{about}</p>
-  <PostList posts={posts} year />
+  <PostList posts={posts} />
   <p class="back"><a href="/">All essays</a></p>
 </Page>
