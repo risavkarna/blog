@@ -11,6 +11,9 @@ repository and served by Vercel.
   that forward to a post are in `vercel.json`.
 - **Series:** Hashnode's backup doesn't say which series a post is in, so `series.json` does. Add a
   new post's slug there to list it at `/series/…`.
+- **Front page:** `extras.json` holds what Hashnode's backup leaves out: the pinned essay, subtitles, and
+  covers for essays that have none on Hashnode. An essay without a subtitle there shows its SEO
+  description, if it has one.
 - **Images:** every image a post uses from Hashnode is kept in `/images`. The build downloads new
   ones, and `.github/workflows/images.yml` commits them once a week.
 - **Comments:** readers comment through [Giscus](https://giscus.app), which keeps them in this

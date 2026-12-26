@@ -11,10 +11,11 @@ interface Props {
   canonical?: string;
   image?: { src: string; width: number; height: number };
   article?: boolean;
+  wide?: boolean;
   lang?: string;
 }
 
-const { title, description, image, article, lang = 'en' } = Astro.props;
+const { title, description, image, article, wide, lang = 'en' } = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site).href;
 const canonical = Astro.props.canonical ?? url;
 const picture = image && new URL(image.src, Astro.site).href;
@@ -50,7 +51,7 @@ const picture = image && new URL(image.src, Astro.site).href;
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={{ wide }}>
     <header class="top">
       <a href="/" class="name">risav.dev</a>
       <nav lang="en">
