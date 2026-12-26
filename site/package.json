@@ -1,0 +1,27 @@
+{
+  "name": "risav-dev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "posts": "node scripts/posts.mjs",
+    "dev": "npm run posts && astro dev",
+    "build": "npm run posts && astro build && node scripts/check.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/source-serif-4": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "astro": "^7.5.3",
+    "satteri": "^0.12.0",
+    "temml": "^0.14.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}
