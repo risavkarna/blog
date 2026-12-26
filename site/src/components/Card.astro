@@ -9,22 +9,23 @@ interface Props {
 }
 
 const { post, pinned } = Astro.props;
-const { title, subtitle, description, cover, date, minutes, lang } = post.data;
+const { title, subtitle, description, cover, labelled, date, minutes, lang } = post.data;
 const about = subtitle ?? description;
 ---
 
 <article class:list={['card', { pinned }]}>
   <Cover
     cover={cover}
+    labelled={labelled}
     widths={pinned ? [400, 720, 1080, 1360] : [400, 720, 1080]}
     sizes={pinned
-      ? '(min-width: 72rem) 42rem, (min-width: 60rem) 58vw, 100vw'
+      ? '(min-width: 72rem) 46rem, (min-width: 60rem) 64vw, 100vw'
       : '(min-width: 72rem) 22rem, (min-width: 60rem) 31vw, (min-width: 40rem) 48vw, 100vw'}
     first={pinned}
   />
   <h2 lang={lang}><a href={`/${post.id}`}>{title}</a></h2>
   {about && <p lang={lang}>{about}</p>}
-  <p>
+  <p class="meta">
     {pinned && 'Pinned · '}
     <time datetime={date.toISOString()}>
       {showDate(date, { day: 'numeric', month: 'short', year: 'numeric' })}

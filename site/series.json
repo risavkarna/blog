@@ -56,6 +56,7 @@
   },
   "ana-tutorials": {
     "title": "Ana Tutorials",
+    "front": false,
     "about": "In this series, we will cover various tutorials and choose-your-own-adventure style toy projects for learning about architecture and computer science.",
     "posts": [
       "more-slide-y-thinking",

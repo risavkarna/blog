@@ -10,6 +10,7 @@ const posts = await getPosts();
 const pinned = posts.find(({ id }) => id === extras.pinned)!;
 const others = posts.filter((post) => post !== pinned);
 const latest = others.slice(0, 4);
+const series = Object.entries(allSeries).filter(([, one]) => !('front' in one));
 ---
 
 <Page
@@ -34,23 +35,32 @@ const latest = others.slice(0, 4);
                 {' '}· {data.minutes} min read
               </p>
             </div>
-            {data.cover && <Cover cover={data.cover} widths={[224, 336]} sizes="7rem" />}
+            <Cover cover={data.cover} labelled={data.labelled} widths={[224, 336]} sizes="7rem" />
           </li>
         ))
       }
     </ul>
   </div>
-  <section class="about-me">
-    <h1>Risav Karna</h1>
-    <p class="lede">Essays on collaborative systems, data, mathematics and time.</p>
-    <p>
-      There are two ways in. <a href="/welcome">Welcome</a> is for social thinkers and philosophers, and{' '}
-      <a href="/intro">Intro</a> is for engineers and builders.
-    </p>
-    <p class="series">
-      Series:{' '}
-      {Object.entries(allSeries).map(([slug, { title }]) => <a href={`/series/${slug}`}>{title}</a>)}
-    </p>
+  <section class="banner">
+    <div>
+      <h1>Risav Karna</h1>
+      <p>Essays on collaborative systems, data, mathematics and time.</p>
+    </div>
+    <div>
+      <h2>Two ways in</h2>
+      <p><a href="/welcome">Welcome</a> for social thinkers and philosophers</p>
+      <p><a href="/intro">Intro</a> for engineers and builders</p>
+    </div>
+    <div>
+      <h2>Series</h2>
+      {
+        series.map(([slug, { title }]) => (
+          <p>
+            <a href={`/series/${slug}`}>{title}</a>
+          </p>
+        ))
+      }
+    </div>
   </section>
   <ul class="grid">
     {
