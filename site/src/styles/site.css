@@ -103,33 +103,6 @@ h1 {
   font-size: 1.3rem;
   margin-block: 0.75rem 1.5rem;
 }
-.about {
-  margin-block: 1.25rem 2rem;
-}
-.posts {
-  border-top: 1px solid var(--line);
-  list-style: none;
-  margin-top: 0.5rem;
-  padding: 0;
-}
-.posts li {
-  align-items: baseline;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  gap: 1.5rem;
-  justify-content: space-between;
-  line-height: 1.4;
-  padding-block: 0.7rem;
-}
-.posts li a {
-  color: var(--ink);
-  text-decoration: none;
-}
-.posts li a:hover {
-  color: var(--link);
-  text-decoration: underline;
-}
-.posts time,
 .date {
   color: var(--quiet);
   flex: none;
@@ -252,6 +225,9 @@ h1 {
   line-height: 1.5;
   margin-top: 0.4rem;
 }
+.banner.about {
+  margin-top: 0;
+}
 .grid {
   list-style: none;
   padding: 0;
@@ -283,6 +259,9 @@ h1 {
   }
   .latest {
     grid-auto-rows: 1fr;
+  }
+  .about p {
+    grid-column: span 2;
   }
   .banner {
     margin-block: 3rem;
