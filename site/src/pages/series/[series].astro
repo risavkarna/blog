@@ -1,5 +1,5 @@
 ---
-import PostList from '@/components/PostList.astro';
+import Card from '@/components/Card.astro';
 import Page from '@/layouts/Page.astro';
 import { getPosts } from '@/lib/posts';
 import allSeries from '../../../series.json';
@@ -23,9 +23,19 @@ export async function getStaticPaths() {
 const { title, about, posts } = Astro.props;
 ---
 
-<Page title={title} description={about.split('. ')[0]}>
-  <h1>{title}</h1>
-  <p class="about">{about}</p>
-  <PostList posts={posts} />
+<Page title={title} description={about.split('. ')[0]} wide>
+  <section class="banner about">
+    <h1>{title}</h1>
+    <p>{about}</p>
+  </section>
+  <ul class="grid">
+    {
+      posts.map((post) => (
+        <li>
+          <Card post={post} />
+        </li>
+      ))
+    }
+  </ul>
   <p class="back"><a href="/">All essays</a></p>
 </Page>
