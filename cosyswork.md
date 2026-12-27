@@ -4,6 +4,7 @@ seoTitle: "cosyswork: build peer-to-peer, local-first apps with your AI agent"
 seoDescription: "cosyswork gives a coding agent our @cosys libraries and the skills to use them. Build a peer review app with no server, and see what each package helps with."
 datePublished: 2026-12-27T06:00:00.000Z
 slug: cosyswork
+cover: https://raw.githubusercontent.com/risavkarna/blog/master/images/cosyswork-cover.png
 tags: local-first, p2p, ai-agents, typescript, rust
 
 ---
