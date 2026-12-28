@@ -81,7 +81,7 @@ async function convert({ fields, body }) {
     // The page title is the first-level heading, so a body with its own moves down a level.
     return topHeading ? next.replace(/^(#{1,5}) /gm, '#$1 ') : next;
   });
-  for (const [, url] of [...text.matchAll(/!\[[^\]]*\]\((https:\/\/cdn\.hashnode\.com\/[^\s)]+)\)/g)]) {
+  for (const [, url] of [...text.matchAll(/!\[[^\]]*\]\((https:\/\/(?:cdn\.hashnode\.com|raw\.githubusercontent\.com\/risavkarna\/blog\/master\/images)\/[^\s)]+)\)/g)]) {
     text = text.replaceAll(`](${url})`, `](${await image(url)})`);
   }
   const own = extras.covers[fields.slug];
