@@ -1,5 +1,7 @@
 ---
 title: "Mathematics' Architecture & Processes"
+seoTitle: "Mathematics' Architecture: Logic, Categories and Types"
+seoDescription: "How logic, type systems and categories describe the same structures, from natural deduction and lambda calculus to constraints, provenance and merges."
 datePublished: 2020-01-17T15:49:23.595Z
 cuid: ck5ic92qa03jzqks1l2gv7lob
 slug: mathematics-architecture-and-processes

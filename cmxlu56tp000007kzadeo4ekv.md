@@ -1,5 +1,7 @@
 ---
 title: "Pens Without Erasers"
+seoTitle: "Pens Without Erasers: Append-Only Data and Coordination"
+seoDescription: "Which writes need coordination? What a ledger written in pen does to deletes, counters and corrections, and who has to sign when order matters."
 datePublished: 2026-12-13T12:44:07.476Z
 cuid: cmxlu56tp000007kzadeo4ekv
 slug: pens

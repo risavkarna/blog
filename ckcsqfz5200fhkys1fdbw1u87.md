@@ -1,5 +1,7 @@
 ---
 title: "Behavior Specs' Specs"
+seoTitle: "Behavior Specs' Specs: BDD for a Public Health Platform"
+seoDescription: "How behaviour-driven development took covidsim.team from one developer to a public health team: user stories, then agreement, then implementation."
 datePublished: 2020-07-19T07:02:18.273Z
 cuid: ckcsqfz5200fhkys1fdbw1u87
 slug: behavior-specs-specs

@@ -1,5 +1,7 @@
 ---
 title: "Unified Knowledge Access & Distributed Intelligence"
+seoTitle: "Unified Knowledge Access: Beyond Client-Server AI"
+seoDescription: "Why agents need knowledge held close to them: intensions and Horn clauses, a semiotic metamodel, and how a distributed ontology gets started."
 datePublished: 2026-04-16T12:55:28.228Z
 cuid: cmo1hfheo00c92dnn7dxbaad7
 slug: unified-knowledge-access-distributed-intelligence

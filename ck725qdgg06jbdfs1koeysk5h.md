@@ -1,5 +1,7 @@
 ---
 title: "Amusing our Devs to Death - I"
+seoTitle: "Amusing Our Devs to Death: Huxley, Orwell and Tech Work"
+seoDescription: "A satirical recipe for making a developer. What Huxley's and Orwell's dystopias say about how the tech industry trains, amuses and replaces its workers."
 datePublished: 2020-02-25T17:21:59.196Z
 cuid: ck725qdgg06jbdfs1koeysk5h
 slug: amusing-our-devs-to-death-i

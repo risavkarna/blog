@@ -1,5 +1,7 @@
 ---
 title: "Anarchitecture & Skunkworks"
+seoTitle: "Anarchitecture & Skunkworks: R&D Across Organisations"
+seoDescription: "A road map for research shared across organisations: identity, signed records, erasure with receipts, and what a team without managers can build."
 datePublished: 2020-07-03T15:30:22.100Z
 cuid: ckc6djpy60005aas13yoyb8q1
 slug: anarchitecture-and-skunkworks

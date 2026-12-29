@@ -1,5 +1,7 @@
 ---
 title: "Mastery isn't the problem, Slavery is"
+seoTitle: "Mastery Isn't the Problem, Slavery Is: On Renaming master"
+seoDescription: "Why renaming Git's master branch is a symbolic change, what freedom to work would require instead, and a script for removing master anyway."
 datePublished: 2020-07-16T09:00:04.256Z
 cuid: ckcokbvae001or3s1fw635pps
 slug: mastery-isnt-the-problem-slavery-is

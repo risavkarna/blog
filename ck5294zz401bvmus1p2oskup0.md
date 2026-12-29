@@ -1,5 +1,7 @@
 ---
 title: "Introducing nep.work"
+seoTitle: "Introducing nep.work: Omnichannel Work Exchange"
+seoDescription: "nep.work is a community building omnichannel platforms that sell and deliver services through work contract exchanges and pre-purchases."
 datePublished: 2020-01-01T00:15:00.000Z
 cuid: ck5294zz401bvmus1p2oskup0
 slug: introducing-nepwork

@@ -1,5 +1,7 @@
 ---
 title: "Anarchitecture"
+seoTitle: "Anarchitecture: Software Teams Without Managers"
+seoDescription: "Can a software team organise itself? From bullshit jobs and the Agile Manifesto to developer anarchy, and the architecture that makes it workable."
 datePublished: 2020-01-08T09:40:29.505Z
 cuid: ck5543zyd02gxmzs1mwcosghj
 slug: anarchitecture

@@ -1,5 +1,7 @@
 ---
 title: "MAP III - Types of Types II"
+seoTitle: "Types of Types II: Functions, Objects and Algebraic Data Types"
+seoDescription: "Functions and objects, parameter and return types, pattern matching, sums and products, sets, lists and maps, worked through in Scala and TypeScript."
 datePublished: 2020-04-13T20:21:47.226Z
 cuid: ck8yxahl8019vn3s1db126yon
 slug: map-iii-types-of-types-ii

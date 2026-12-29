@@ -1,5 +1,7 @@
 ---
 title: "Reintroducing nep.work"
+seoTitle: "Reintroducing nep.work: Payments, Contracts, Exchanges"
+seoDescription: "What changed at nep.work after its founders turned to COVID-19 projects: requirements, simpler payments, digital contracts and work exchanges."
 datePublished: 2020-09-11T19:46:35.207Z
 cuid: ckeyniura000rsus1h0850w4h
 slug: reintroducing-nepwork

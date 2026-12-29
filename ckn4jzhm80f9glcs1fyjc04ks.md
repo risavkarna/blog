@@ -1,5 +1,7 @@
 ---
 title: "A Stack Attack"
+seoTitle: "A Stack Attack: Programming Languages from A to Z"
+seoDescription: "An alphabet of languages and paradigms for your next stack, from Agda, Datalog and Gleam to Idris 2, Julia and Lean, chosen from work on real systems."
 datePublished: 2021-04-05T12:11:48.779Z
 cuid: ckn4jzhm80f9glcs1fyjc04ks
 slug: a-stack-attack

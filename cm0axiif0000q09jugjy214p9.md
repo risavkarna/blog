@@ -1,5 +1,7 @@
 ---
 title: "Mountains & Software: Similar Peaks"
+seoTitle: "Code Generators with Prisma and ts-morph"
+seoDescription: "Metaprogramming for enterprise apps: use Prisma's schema and ts-morph's syntax trees to generate the code that every data access UI repeats."
 datePublished: 2024-08-26T11:42:42.876Z
 cuid: cm0axiif0000q09jugjy214p9
 slug: mountains-software-up-similar-peaks

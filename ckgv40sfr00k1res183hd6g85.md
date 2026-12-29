@@ -1,5 +1,7 @@
 ---
 title: "MAP IV: Mathematics as a Language - I"
+seoTitle: "Is Mathematics Invented or Discovered? Maths as a Language"
+seoDescription: "Mathematics as a formal language, built up from rings and Peano arithmetic in code, and what that says about whether it is invented or discovered."
 datePublished: 2020-10-29T17:36:45.686Z
 cuid: ckgv40sfr00k1res183hd6g85
 slug: map-iv-mathematics-as-a-language-i

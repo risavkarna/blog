@@ -1,5 +1,7 @@
 ---
 title: "The Couch & The Potato"
+seoTitle: "The Couch & The Potato: On Being and Doing"
+seoDescription: "A very short piece on the couch, which provides it all, and the potato, which does it all."
 datePublished: 2020-07-18T03:14:40.243Z
 cuid: ckcr2vdv900a5pms11m7q1ii0
 slug: the-couch-and-the-potato

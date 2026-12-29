@@ -1,5 +1,7 @@
 ---
 title: "Intro"
+seoTitle: "Intro: Essays for Engineers and Builders"
+seoDescription: "A reading path through the essays on risav.dev for engineers and builders, starting from what machines do with the records they receive."
 datePublished: 2026-12-13T10:30:19.927Z
 cuid: cmxlpd4pw000002n01ravamsp
 slug: intro

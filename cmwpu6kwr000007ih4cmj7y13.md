@@ -1,6 +1,7 @@
 ---
 title: "The Matrix: Eyes, Minds, and Pontyfication"
 seoTitle: "The mind column, the big picture across all three columns, a capstone, and the p2p platform the matrix adds up to."
+seoDescription: "The mind column of the 2014 matrix: memory, concepts, belief systems and computability, then the platform of peers that all three columns add up to."
 datePublished: 2026-11-21T03:16:34.719Z
 cuid: cmwpu6kwr000007ih4cmj7y13
 slug: matrix-minds

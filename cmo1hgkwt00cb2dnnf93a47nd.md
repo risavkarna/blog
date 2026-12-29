@@ -1,5 +1,7 @@
 ---
 title: "How P2P E-Voting fixes E-Voting - I"
+seoTitle: "Peer-to-Peer E-Voting: Voting Without the Middleman"
+seoDescription: "Electronic voting often trusts one central server. How peer-to-peer voting works, where it came from, what its critics say and what is still unsolved."
 datePublished: 2026-04-16T12:56:19.423Z
 cuid: cmo1hgkwt00cb2dnnf93a47nd
 slug: how-p2p-e-voting-fixes-e-voting-i

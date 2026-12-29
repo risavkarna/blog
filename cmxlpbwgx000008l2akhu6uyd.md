@@ -1,5 +1,7 @@
 ---
 title: "Welcome"
+seoTitle: "Welcome: Essays for Social Thinkers and Philosophers"
+seoDescription: "A reading path through the essays on risav.dev for social thinkers and philosophers, starting from the records that a shared system keeps."
 datePublished: 2026-12-13T10:29:22.562Z
 cuid: cmxlpbwgx000008l2akhu6uyd
 slug: welcome

@@ -1,6 +1,7 @@
 ---
 title: "What We Keep Or Seal"
 seoTitle: "Why some social facts need an authority and others never did: on social ontology, CALM, joint commitment and Socioware."
+seoDescription: "Money, marriages and licences exist because people keep them. Which of these facts can be shared freely, and which need an authority to seal them?"
 datePublished: 2026-11-21T17:37:00.220Z
 cuid: cmwqox3e7000002pwba2hf6d0
 slug: prelude

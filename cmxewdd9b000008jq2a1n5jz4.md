@@ -1,5 +1,7 @@
 ---
 title: "Timescapes of Computer Science"
+seoTitle: "Timescapes of Computer Science: Agents, Proofs and Quantum"
+seoDescription: "What developers still contribute when coding agents and quantum computers do more of the work: strategy, structure, types, laws and proofs."
 datePublished: 2026-12-08T16:12:05.033Z
 cuid: cmxewdd9b000008jq2a1n5jz4
 slug: timescapes

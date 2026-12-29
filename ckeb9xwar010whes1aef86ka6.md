@@ -1,5 +1,7 @@
 ---
 title: "prox-e"
+seoTitle: "prox-e: REST APIs and a Dashboard for covidsim.team"
+seoDescription: "A guide to the prox-e repository: its REST APIs and dashboard, pub-sub channels, OpenAPI specs, nginx configuration and sub-projects."
 datePublished: 2020-08-26T11:07:40.413Z
 cuid: ckeb9xwar010whes1aef86ka6
 slug: prox-e

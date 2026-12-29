@@ -1,5 +1,7 @@
 ---
 title: "More Slide-y Thinking"
+seoTitle: "More Slide-y Thinking: Smooth Sliders in Vanilla JS"
+seoDescription: "Extend the vanilla JS slider with smooth transitions, element bounds, lazy loading, dots and keyboard navigation, using the same small functions."
 datePublished: 2024-04-26T05:18:03.750Z
 cuid: clvg81x46000208mcdtor3uhf
 slug: more-slide-y-thinking

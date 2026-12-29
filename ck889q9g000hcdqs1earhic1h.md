@@ -1,5 +1,7 @@
 ---
 title: "Play with Spring and Angular: Getting Started"
+seoTitle: "Play, Spring Boot and Angular: Setting Up a Full Stack"
+seoDescription: "Set up a full-stack development environment on Linux with SDKMAN, a JVM, Spring Boot, Scala and Play, Node.js, Angular and an editor."
 datePublished: 2020-03-26T04:40:11.793Z
 cuid: ck889q9g000hcdqs1earhic1h
 slug: play-with-spring-and-angular-getting-started

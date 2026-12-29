@@ -1,5 +1,7 @@
 ---
 title: "Slide-y Thinking"
+seoTitle: "Slide-y Thinking: Build a Minimal Slider in Vanilla JS"
+seoDescription: "Build a small image slider in vanilla JavaScript, starting from a requirement analysis and a few functions, before adding any animation or polish."
 datePublished: 2024-04-25T14:28:35.937Z
 cuid: clvfca28x00050ajrab11ey7l
 slug: slide-y-thin-king

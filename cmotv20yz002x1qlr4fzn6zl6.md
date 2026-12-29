@@ -1,7 +1,7 @@
 ---
 title: "Amnesiac APEs Wearing RAGs"
 seoTitle: "Shared Epistemic Memory for Agents"
-seoDescription: "On why shared epistemic memory is the future  of RAG"
+seoDescription: "On why shared epistemic memory is the future of RAG"
 datePublished: 2026-05-06T09:34:27.950Z
 cuid: cmotv20yz002x1qlr4fzn6zl6
 slug: amnesiac-apes-wearing-rags

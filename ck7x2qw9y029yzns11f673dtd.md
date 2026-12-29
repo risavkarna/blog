@@ -1,5 +1,7 @@
 ---
 title: "Time - II"
+seoTitle: "Time - II: McTaggart's A, B and C Series"
+seoDescription: "Three ways of understanding time, from Heraclitus and Parmenides to McTaggart's A, B and C series, and how Euclidean and Minkowski spaces represent them."
 datePublished: 2020-03-18T08:39:16.195Z
 cuid: ck7x2qw9y029yzns11f673dtd
 slug: time-ii

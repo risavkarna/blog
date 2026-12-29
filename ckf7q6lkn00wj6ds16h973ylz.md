@@ -1,5 +1,7 @@
 ---
 title: "WW II and WW Covid: Diffs and Parallels"
+seoTitle: "WW II and WW Covid: What Scientists Did, Then and Now"
+seoDescription: "COVID-19, climate change and conflict set beside the last world war, what its scientists built to finish it, and the hope for a better solution now."
 datePublished: 2020-09-18T04:10:57.919Z
 cuid: ckf7q6lkn00wj6ds16h973ylz
 slug: ww-ii-and-ww-covid-diffs-and-parallels

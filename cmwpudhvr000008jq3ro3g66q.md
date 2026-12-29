@@ -1,6 +1,7 @@
 ---
 title: "Specs as Laws"
 seoTitle: "Behavior specs read as laws: a property checker from scratch, once and never, a differential checker, and proofs."
+seoDescription: "Given, When and Then read as laws with their quantifiers written out, tested with a small property checker, compared by a differential checker, and proved."
 datePublished: 2026-11-21T03:21:57.388Z
 cuid: cmwpudhvr000008jq3ro3g66q
 slug: specs-as-laws

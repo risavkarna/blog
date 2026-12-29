@@ -1,5 +1,7 @@
 ---
 title: "Mt. Kolmogorov: A Complex Climb"
+seoTitle: "Kolmogorov Complexity and Code Generation"
+seoDescription: "What Kolmogorov complexity says about code generation, and how a schema can become the shortest useful description of an enterprise CRUD app."
 datePublished: 2024-08-31T11:03:51.248Z
 cuid: cm0i1bsnk00040al59kaygwd1
 slug: mt-kolmogorov-a-complex-climb

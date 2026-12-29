@@ -1,5 +1,7 @@
 ---
 title: "COVID-19 Simulation for Nepal: A Call for Collaboration"
+seoTitle: "COVID-19 Simulation for Nepal: Join the Research Team"
+seoDescription: "A 2020 call for collaborators on predictive models of COVID-19 in Nepal, covering crowd density, human movement and the effects of public health decisions."
 datePublished: 2020-03-24T03:41:03.311Z
 cuid: ck85cqi1l0089zbs1bhjyawxd
 slug: covid-19-simulation-for-nepal-a-call-for-collaboration

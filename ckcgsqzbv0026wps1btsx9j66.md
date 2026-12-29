@@ -1,5 +1,7 @@
 ---
 title: "Suggestions from Papa"
+seoTitle: "Suggestions from Papa: Angular, RxJS and Local-First State"
+seoDescription: "John Papa's tips on RxJS subscriptions and NgRx Data, and when not to follow them. Then a local-first app built from an append-only log and its views."
 datePublished: 2020-07-10T22:33:36.840Z
 cuid: ckcgsqzbv0026wps1btsx9j66
 slug: suggestions-from-papa

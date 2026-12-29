@@ -1,5 +1,7 @@
 ---
 title: "Socioware Specs: High Hopes"
+seoTitle: "Socioware Specs: The Layers Behind covidsim.team"
+seoDescription: "The software layers behind covidsim.team: UI factories, CouchDB, Redis pub-sub, reactive components, and command queues that work like Git."
 datePublished: 2020-07-18T01:24:27.270Z
 cuid: ckcqyxn9m008fpgs150n6bfzt
 slug: socioware-specs-high-hopes

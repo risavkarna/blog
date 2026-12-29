@@ -1,5 +1,7 @@
 ---
 title: "Thoughts on Covidiocracy"
+seoTitle: "Thoughts on Covidiocracy: The Words of a Pandemic"
+seoDescription: "Notes from April 2020 on the language of the pandemic, from \"social distancing\" to the name of the virus, and what those words leave out."
 datePublished: 2020-04-13T21:37:12.323Z
 cuid: ck8yzzh5201bgn3s1fewvrz47
 slug: thoughts-on-covidiocracy

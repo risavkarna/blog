@@ -1,5 +1,7 @@
 ---
 title: "Time - I"
+seoTitle: "Time - I: The Semantic Crisis of Time"
+seoDescription: "Physics and metaphysics disagree on what time is. The series begins with relativity and McTaggart's argument in The Unreality of Time."
 datePublished: 2020-03-14T22:55:17.434Z
 cuid: ck7s7kc7300kkzns159cjt4mx
 slug: time-i

@@ -1,6 +1,7 @@
 ---
 title: "The Matrix: Then and Now"
 seoTitle: "Giants and Atlases, a research map from 2014"
+seoDescription: "A research map from 2014 on language, computation and mind, read again now that signed records and AI models take part in how people work together."
 datePublished: 2026-11-19T16:53:29.322Z
 cuid: cmwnshfg0000002rw254ffuzp
 slug: matrix

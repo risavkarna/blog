@@ -1,5 +1,7 @@
 ---
 title: "Wau Ϝ Wow"
+seoTitle: "Wau Ϝ Wow: A Poem About the Number Wau"
+seoDescription: "A poem in praise of wau, the number found in e to the two i pi, in wau factorial and in wau to the wau, with a wow spiral at the end."
 datePublished: 2020-02-22T17:03:59.593Z
 cuid: ck6xurofg05f3d9s14lkt2m7g
 slug: wau-wow

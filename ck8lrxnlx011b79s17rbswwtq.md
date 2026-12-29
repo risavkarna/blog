@@ -1,5 +1,7 @@
 ---
 title: "MAP - III : Types of Types"
+seoTitle: "Types of Types in Scala: Any, Nothing, Unit and Option"
+seoDescription: "Scala's type hierarchy as a way into type theory: Any and Nothing, AnyVal and AnyRef, Unit, Boolean, Option and Null, with types as value spaces."
 datePublished: 2020-04-04T15:30:50.171Z
 cuid: ck8lrxnlx011b79s17rbswwtq
 slug: map-iii-types-of-types

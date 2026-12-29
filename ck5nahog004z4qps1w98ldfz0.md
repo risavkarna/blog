@@ -1,5 +1,7 @@
 ---
 title: "Mathematics' Anarchitecture & Processes"
+seoTitle: "Mathematics' Anarchitecture: Functors, Logs and Streams"
+seoDescription: "Mutators as functors, transformers as natural transformations, and append as the only write: how systems compose, compete and share one ring of records."
 datePublished: 2020-01-21T02:58:56.638Z
 cuid: ck5nahog004z4qps1w98ldfz0
 slug: mathematics-anarchitecture-and-processes
