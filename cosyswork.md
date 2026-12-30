@@ -442,3 +442,46 @@ The app, the `@cosys` packages and the Rust crates are all in [one public reposi
 [Pull requests](https://github.com/cosys-work/cosys/pulls) are welcome too, if you would like to do careful work with us. A good one fixes a single thing, comes with a test that fails without it, and says what you ran. For anything large, open an issue first so we can agree on the shape before you spend a weekend on it.
 
 If you want somewhere to start, the review app could use anonymous reports and a way to send the manuscript itself. Among the libraries, a browser transport for `@cosys/peer` is what I would love help with most.
+
+## Update: the starter with screens
+
+Here is the starter for phones and desktops that I mentioned above. Add `--ui` and you get a shared list that runs in a Tauri window on a computer, and in NativeScript's own views on Android and iOS.
+
+```sh
+npx cosyswork new my-list --ui        # screens in TypeScript
+npx cosyswork new my-list --ui --rx   # screens in ReactiveScript
+```
+
+Two people pair by passing an invite and comparing a six-digit number, as in the review app. From then on their devices sync by themselves, with no sync button. Anyone can tick an item off, and only the person who added it can remove it.
+
+A device first tries the other one's own address, which works on a home or office network. If that fails, the two meet at a relay you run with `npm run relay`. When the other device is off, a sealed letter waits for it there. The relay can't read the rows or the letters, though it does learn which devices talk and when. All of this goes over WebSocket, so a page in a browser can sync through the relay too. To watch it happen on one computer, start the relay with `npm run web` beside it, and open the page in two windows.
+
+The model is one TypeScript file that knows nothing about screens. The screens are written once from a small set of components, and each component is drawn twice, for a page and for a phone. With `--rx` the screens are in [ReactiveScript](https://www.npmjs.com/package/@reactivescript/compiler), a small language that compiles to Solid. This is how it draws the list:
+
+```tsx
+{for item in items {
+  <Row>
+    <Check label={item.title} on={item.done} onChange={() => { send({ type: "toggle", id: item.id }) }} />
+    {if item.mine {
+      <Button label="Remove" about={item.title} onPress={() => { send({ type: "remove", id: item.id }) }} />
+    }}
+  </Row>
+}}
+```
+
+ReactiveScript is still experimental, so the starter fixes its version, and TypeScript is what you get unless you ask for the other.
+
+With that many ways to draw one app, I wanted a check that they all behave the same. The starter has a small bisimulation harness for it. You describe the app once as a plain list, with no screen, signature or network. The harness then makes up a sequence of steps for two people who write at the same time and sync now and then. It gives the same steps to that description and to every kind of screen, and after each step it compares what both people see and what both devices have stored. When something differs, it names the step. You can save that sequence as a file and keep it as a test.
+
+This is also useful when your agent rewrites a screen. Put the new one beside the old one in the list of candidates, let the harness compare them, and delete the old one once they agree.
+
+The tests draw the phone's screens in memory, so they can't tell you how a view looks in the hand. If you run the starter on a phone, on Windows or on a Mac, I would like to hear [how it went](https://github.com/cosys-work/cosys/issues).
+
+For your own app, ask your agent to start from it:
+
+```text
+Start with `npx cosyswork new field-notes --ui` and work in that folder. Use the
+cosyswork skill and read the README first. Change packages/model/src/app.ts, then
+the screens, then the plain description in test/devices.ts, and keep `npm test`
+passing after each change.
+```
