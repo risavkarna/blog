@@ -120,7 +120,27 @@ Reproduce the storage rows with `npm run read-cost -w vt`, and the in-process el
 
 ## Laws
 
-Applying the method of [Specs as Laws](https://risav.dev/specs-as-laws) to the election, 42 of the 61 catalogue laws are kept by a seeded test, a fence, or a model-plus-test pair: deterministic encoding and bound signatures (A1, A3, A4), order- and duplicate-insensitive tally folds (B3), door agreement and validation before views (C3, C5, C6), pairing and seal rules (D1, D4, E2–E6), voting secrecy, one counted vote, and threshold release (F1–F9), handler independence (G2), fences (H1–H8), time-based voting (T1, T3–T6, T8, T9), and stack laws (K1–K3). The remaining 19 stay on the ratchet: translation laws awaiting full table coverage, model-proved laws awaiting code tests, and one law blocked until the upstream pin moves to schema version 6 (`feat/vote-integrity` at `d57a31a1`).
+Applying the method of [Specs as Laws](https://risav.dev/specs-as-laws) to the election gives a catalogue of 61 laws. On 30 December 2026 a test keeps 54 of them: deterministic encoding and bound signatures (A1, A3 to A5), merges and a tally that ignore order and repeats (B1 to B5), views and validation (C1 to C6), pairing (D1, D2, D4), seals (E1 to E6), voting secrecy, one counted vote and threshold release (F1 to F9), handler independence (G2), fences (H1 to H8), time-based voting (T1 to T9), and the storage and courier stacks (K1 to K3).
+
+The other seven are still to come. Most of them concern converting upstream's records to `vt`'s and back.
+
+## What is proved and what is checked (30 December 2026)
+
+A test runs `vt`'s code on the cases it draws. For the rules behind the code I also use proofs in Lean, which hold for any number of voters and records, and models in [Spock](https://github.com/leostera/spock), a model checker with TLA+'s semantics that visits every state of a small system.
+
+The Lean models in the repository cover the vote's versions, the officers' quorum, the seals, the count, the tally and private drafts. They prove, for example, that the version of a vote that counts is the same in whatever order the records arrive, and that later records can't change it once the voting window is sealed. The second proof relies on every version having its own id, which `vt` derives from the record's content. Other theorems say that a count never holds a voter twice, that more signatures never undo a quorum, and that the writer's own clock can't set the closing time.
+
+The general results come from the two preprints, and [their Lean proofs are public](https://github.com/cosys-work/cosys/tree/main/proofs). One says that replacing each party's machine by a bisimilar one gives a bisimilar collaboration. Another says that monotone machines reach the same logs under every fair delivery schedule, given conditions such as finitely many records.
+
+The Spock models cover how records travel, which the Lean models leave out:
+
+- With two or three machines and five records, arriving in any order and more than once, each log holds the parents of every record in it and depends only on which records arrived. Every record reaches every log if delivery is fair.
+- One numbered log refines this set of records, so the safety properties checked for the set hold for the log too. The set allows more: two machines can hold different records with neither ahead of the other.
+- The officers' seal fixes the list of blocks that count. After it, the count only grows towards that list, whatever order the time-stamps arrive in.
+
+To tie the models to the code, the same check records 60 runs of `vt`'s door, count and result seal, and Spock confirms that every step is one the model allows. It also alters a run of each kind and requires Spock to refuse it. I compared twelve of the fourteen models with TLC, TLA+'s own checker, and the verdicts agreed.
+
+The proofs and models are about the rules, and the tests hold the code to them. A Spock result is exact for the size of its model, and signatures, hashes and encryption are taken as given. [The verification page](https://github.com/risavkarna/vt/blob/main/apps/vt/spec/verification.md) lists every theorem and model with what it assumes. `npm run vt:lean` and `npm run vt:spock` run them in a few seconds each.
 
 ## Stacks, side by side
 
@@ -478,5 +498,7 @@ In the inspirions team, we ported the checks, the counting and the indexes into 
 - [What Absence Costs](https://doi.org/10.5281/zenodo.24978085), preprint, 2026.
 - [Towards A Compositional Data Architecture](https://risav.dev/databases), part 1; [Pens Without Erasers](https://risav.dev/pens), part 2; [Tables in Ink, Data in Tiles](https://risav.dev/db), part 3.
 - [Specs as Laws](https://risav.dev/specs-as-laws), risav.dev.
+- [Lean proofs for both preprints](https://doi.org/10.5281/zenodo.24626245), release `proofs-v1.2.0`, 2026.
+- [Spock](https://github.com/leostera/spock), a model checker with TLA+'s semantics, and [`vt`'s models](https://github.com/risavkarna/vt/tree/main/apps/vt/spec/spock).
 - Head-to-head benchmark reports (16 Dec 2026): `vt-cli-benchmark-2026-12-16.pdf` and `vt-cli-benchmark-after-2026-12-16.pdf`.
 - [What changed in the risav.dev vt CLI: code, protocol and schema](https://github.com/risavkarna/vt/blob/main/apps/vt/docs/blog/vt-changes-2026-12-19.pdf) (19 Dec 2026).
