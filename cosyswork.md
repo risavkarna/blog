@@ -357,6 +357,10 @@ You won't need all of these. The review app rests on `record`, `peer` and `crypt
 
 [`@cosys/meta`](https://jsr.io/@cosys/meta) is for finding out which answers your devices can reach on their own and which need someone to sign. "Which reports have I seen?" is the first sort, and "is the review finished?" is the second. It has a log that only grows and merges the same way everywhere. If you write a merge of your own, it tests the merge against the laws it has to keep, using generated data.
 
+[`@cosys/penlog`](https://jsr.io/@cosys/penlog) is a database for such a log. It keeps signed, encrypted records on SQLite, Postgres, RocksDB or DuckDB, and merges them in any order. A record can be redacted later by destroying its key. There is a Rust crate too, [`cosys-penlog`](https://crates.io/crates/cosys-penlog), and [a post about how it works](https://risav.dev/penlog).
+
+[`@cosys/prismql`](https://jsr.io/@cosys/prismql) asks questions of that log and writes to it, with the operation names Prisma uses. Requests are typed JSON, so you can send one from another program.
+
 [`@cosys/cbor`](https://jsr.io/@cosys/cbor) turns a value into bytes, and the same value always gives the same bytes. You want that before you hash or sign something, because JSON can write one object in several ways. It is just as strict when reading: bytes that encode a value any other way are refused, and you can have a record refused if it holds a field your code didn't read. It carries CBOR.js unchanged and adds types. If your app only signs rows through `@cosys/peer`, you don't need to call it yourself.
 
 [`@cosys/macer`](https://jsr.io/@cosys/macer) has the record types of MACER, our formal model of records, with code to read, write and check them. The types are generated from a specification in Lean, and so is a Rust version, so programs in the two languages agree byte for byte. Most apps can skip it until they exchange these records with another system.
@@ -467,6 +471,26 @@ cosyswork skill and read the README first. Change packages/model/src/app.ts, the
 the screens, then the plain description in test/devices.ts, and keep `npm test`
 passing after each change.
 ```
+
+## Checks that skip what hasn't changed
+
+An agent runs the tests after every change. In a repository with several packages that soon becomes the slow part, because one edit runs the tests of everything.
+
+```sh
+npx cosyswork cache
+```
+
+This looks at the script that runs your checks, usually a line like `npm run lint && npm test -w api && npm test -w web`. It installs [Nx](https://nx.dev) and makes each step a task of its own. From then on you run `npx nx check`. The steps run side by side, and a step that has already passed on the same files is skipped.
+
+That covers tests, type checks and lint alike. Change a file in `api`, and the tests of `api` run again, along with those of every package that depends on it. The rest come from the cache. A test that failed runs again each time until it passes.
+
+A step is cached as a whole, so a change to one test file runs all the tests in that step. If a package has a slow suite, give it a script of its own.
+
+Skipping a test is only safe when you know what it reads. A step that names a package reads that package, the packages it depends on, and shared files such as the lockfile. Lint names none, so at first any change in the repository runs it again, and you can narrow that in `nx.json`. A step you add later that names no package runs every time until you say what it reads. If a test opens a file outside its own package, add that file there too, or a change to it goes unnoticed. A step that asks a server belongs under `uncached`, and so does a build, because the cache remembers that a step passed and doesn't keep the files it wrote.
+
+The cache stays on your machine. A new `nx.json` turns off Nx's cloud service and its analytics, and one you already have keeps its settings. It works with npm, pnpm, Yarn and Bun, and we test it every week against the newest Nx.
+
+I use the setup this grew out of on our own repository, where the full check has almost a hundred steps. It takes just under three minutes with an empty cache, and about half a minute when it runs again with nothing changed.
 
 ## Try it, and help us improve it
 
