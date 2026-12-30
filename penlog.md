@@ -72,15 +72,15 @@ The plain store in these tests is the careful version of what most of us would w
 
 | On a laptop | Plain store | PenLog, SQLite | PenLog, RocksDB |
 | --- | ---: | ---: | ---: |
-| Save all, 1,000 at a time | 25,130 | 7,345 | 5,537 |
-| Save one | 4.5 | 0.8 | 0.7 |
-| Read everything on one thing, first time | 4,521 | 1,503 | 1,791 |
-| Read it again | 4,466 | 1.0 | 1.0 |
-| First sync of another device | 23,350 | 3,041 | 1,918 |
-| Sync with nothing new | 1,335 | 0.5 | 0.9 |
-| Redact one | 3.7 | 4.0 | 3.4 |
-| Redact 500 | 105 | 87 | 86 |
-| Open again and read one thing | 4,358 | 124 | 123 |
+| Save all, 1,000 at a time | 19,655 | 7,221 | 5,235 |
+| Save one | 1.6 | 0.89 | 0.83 |
+| Read everything on one thing, first time | 4,230 | 1,387 | 1,523 |
+| Read it again | 4,187 | 0.89 | 0.81 |
+| First sync of another device | 15,325 | 2,146 | 1,528 |
+| Sync with nothing new | 1,306 | 0.25 | 0.63 |
+| Redact one | 3.6 | 3.9 | 3.6 |
+| Redact 500 | 116 | 92 | 96 |
+| Open again and read one thing | 4,181 | 104 | 105 |
 
 | On a Galaxy M16 phone | Plain store | PenLog, SQLite |
 | --- | ---: | ---: |
@@ -94,7 +94,7 @@ The plain store in these tests is the careful version of what most of us would w
 | Redact 500 | 322 | 520 |
 | Open again and read one thing | 23,899 | 502 |
 
-*Measured on 30 December 2026. The plain store's two slowest rows vary a lot on the laptop: from run to run, saving everything took it between 23 and 36 seconds, and a first sync between 14 and 23.*
+*Measured on 30 December 2026. The laptop's figures are medians of seven runs, and the phone's come from a build of earlier the same day. The laptop's disk sometimes stalls, which shows most when everything is saved: the plain store took between 19 and 39 seconds, PenLog on SQLite between 7 and 18, and on RocksDB between 5 and 16.*
 
 The tables are for one size. I also wanted to see how the times grow, so I ran the same program on the laptop with 3,000, 10,000, 30,000 and 100,000 records.
 
@@ -104,37 +104,53 @@ To read one thing again, the plain store goes through all its records, so its ti
 
 ![Milliseconds to read everything on one thing the first time, and to open the log again and read one thing, at 3,000 to 100,000 records on log scales, for the plain store and PenLog on SQLite and RocksDB](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-reads.png)
 
-The first read grows in every store: the plain store goes through its records, and PenLog builds its index then. Once the index is on the disk, opening the log again and reading one thing went from about 30 ms at 3,000 records to 124 ms at 100,000.
+The first read grows in every store: the plain store goes through its records, and PenLog builds its index then. Once the index is on the disk, opening the log again and reading one thing went from under 30 ms at 3,000 records to about 105 ms at 100,000.
 
 ![Milliseconds to save all records 1,000 at a time, and for the first sync of another device, at 3,000 to 100,000 records on log scales, for the plain store and PenLog on SQLite and RocksDB](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-writes.png)
 
-Saving and a first sync touch every record, so all the lines climb. Saving on SQLite took PenLog about a third of the plain store's time at each size. In the first sync the gap widened with the log, from three times to nearly eight.
+Saving and a first sync touch every record, so all the lines climb. Saving on SQLite took PenLog about a third of the plain store's time at each size. In the first sync the gap widened with the log, from under four times to seven.
 
-*The points at 100,000 are the ones in the table. The rest are medians of three runs, or the mean of two at 3,000. Redacting one record took about 4 ms in all the stores at every size, so it has no graph.*
+*The points at 100,000 are the ones in the table. The rest are medians of three runs. Redacting one record took 3 to 4 ms in all the stores at every size, so it has no graph.*
 
 ![Milliseconds on a Galaxy M16 to read everything on one thing the first time and again, at 3,000 and 100,000 records on log scales, for the plain store and PenLog on SQLite](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-phone.png)
 
 *The phone was measured at two sizes, 3,000 and 100,000.*
 
-On the phone, saving one record and redacting take longer than in the plain store. The phone's storage answers so quickly that the extra pages PenLog writes for its indexes start to show. On the laptop, redacting one record takes about the same time in both. PenLog also takes about a quarter more room at this size, 148 MB against 115.
+On the phone, saving one record and redacting take longer than in the plain store. The phone's storage answers so quickly that the extra pages PenLog writes for its indexes start to show. On the laptop, redacting one record takes about the same time in both, and PenLog takes a little more room at this size, 125 MB against 115.
 
 I also put the plain store on a server, in Postgres behind PostgREST, and gave PenLog the same Postgres for its log.
 
 | 100,000 records, on a laptop | Plain store, PostgREST | PenLog, Postgres |
 | --- | ---: | ---: |
-| Save all, 1,000 at a time | 10,684 | 6,066 |
-| Save one | 1.8 | 1.5 |
-| Read everything on one thing, first time | 4,501 | 1,716 |
-| Read it again | 4,415 | 2.4 |
-| First sync of another device | 6,298 | 2,489 |
-| Sync with nothing new | 428 | 1.1 |
-| Redact one | 1.5 | 5.9 |
-| Redact 500 | 49 | 150 |
-| Open again and read one thing | 4,388 | 119 |
+| Save all, 1,000 at a time | 10,181 | 5,681 |
+| Save one | 1.6 | 1.2 |
+| Read everything on one thing, first time | 4,579 | 1,527 |
+| Read it again | 4,522 | 2.0 |
+| First sync of another device | 6,164 | 1,880 |
+| Sync with nothing new | 407 | 0.98 |
+| Redact one | 1.2 | 5.7 |
+| Redact 500 | 49 | 149 |
+| Open again and read one thing | 4,544 | 115 |
 
-*The mean of two runs.*
+*Medians of seven runs.*
 
 Redaction is quicker in the plain store here, and the two are not doing the same work. Postgres leaves a deleted key in the old pages of its table until a vacuum clears them. PenLog has overwritten the key by the time the call returns.
+
+## Vectors, images and series
+
+Not every body is a few fields. An app may want to keep the embedding of a note, a tile of a scan or a stretch of a signal beside the record it belongs to. PenLog packs a long list of numbers as plain bytes before it encrypts the record, and a schema still sees an ordinary list. The same signature covers it, it syncs with everything else, and a redaction closes it with the rest of the record.
+
+I measured this with the TypeScript version on the laptop, in encrypted SQLite files. The question for the vectors was the ten nearest to a new one, for the image a square of 512 by 512 pixels, and for the readings the summary of each hour.
+
+| | Numbers alone, MB | On disk, MB | First answer, ms | First answer with copies, ms | Asked again, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4,000 vectors of 384 numbers | 6.1 | 9.5 | 918 | 121 | 5.0 |
+| 64 image tiles of 256 by 256 | 4.2 | 4.4 | 552 | 76 | 4.1 |
+| 10,000 single readings | 0.2 | 8.1 | 568 | 21 | 4.4 |
+
+*Medians of three runs. The first answer is the one after the log is opened again.*
+
+The first answer has to decrypt the records. PenLog can also keep the opened columns in a file of their own, encrypted under keys that go when a record in them is redacted, and the column "with copies" shows what that saves. Image tiles take up little more than their pixels. A single reading takes about 800 bytes, because each one is a record with its own signature and key, so a fast signal is better saved as stretches of many readings.
 
 ## What it shares with the voting work
 
@@ -166,6 +182,4 @@ A join between two large tables on different machines still has to move data. Bu
 
 I want PenLog to be the one place an app keeps its records, from a test that holds a few in memory to a clinic's desk with years of them. The small `PenLog` in [`@cosys/meta`](https://www.npmjs.com/package/@cosys/meta) is the place to start today. Once the full database is published, the same class will open a log on disk, and a program can move to it with its records as they are.
 
-The next format keeps vectors and arrays as plain bytes inside the encryption, beside the records they belong to. They will sync and be redacted by the same rules as everything else. I am also still working on speed, starting with redaction and with single saves on a phone.
-
-Merging summaries and carrying formulas will take longer. If they hold up at scale, many machines could each work on the part of the data they hold and combine their answers the way two devices combine their logs now. The reasoning all of this started from is in [Pens Without Erasers](https://risav.dev/pens).
+I am still working on speed, starting with redaction and with single saves on a phone. Merging summaries and carrying formulas will take longer. If they hold up at scale, many machines could each work on the part of the data they hold and combine their answers the way two devices combine their logs now. The reasoning all of this started from is in [Pens Without Erasers](https://risav.dev/pens).
