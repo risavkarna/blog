@@ -96,6 +96,26 @@ The plain store in these tests is the careful version of what most of us would w
 
 *Measured on 30 December 2026. The plain store's two slowest rows vary a lot on the laptop: from run to run, saving everything took it between 23 and 36 seconds, and a first sync between 14 and 23.*
 
+The tables are for one size. I also wanted to see how the times grow, so I ran the same program on the laptop with 3,000, 10,000, 30,000 and 100,000 records.
+
+![Milliseconds to read everything on one thing again, and to sync with nothing new, at 3,000 to 100,000 records on log scales: the plain store climbs with the log, PenLog on SQLite and on RocksDB stays at or below 1 ms](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-again.png)
+
+To read one thing again, the plain store goes through all its records, so its time grows with the log. PenLog looks in its index and takes a millisecond or less at all four sizes. A sync with nothing new has the same shape.
+
+![Milliseconds to read everything on one thing the first time, and to open the log again and read one thing, at 3,000 to 100,000 records on log scales, for the plain store and PenLog on SQLite and RocksDB](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-reads.png)
+
+The first read grows in every store: the plain store goes through its records, and PenLog builds its index then. Once the index is on the disk, opening the log again and reading one thing went from about 30 ms at 3,000 records to 124 ms at 100,000.
+
+![Milliseconds to save all records 1,000 at a time, and for the first sync of another device, at 3,000 to 100,000 records on log scales, for the plain store and PenLog on SQLite and RocksDB](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-writes.png)
+
+Saving and a first sync touch every record, so all the lines climb. Saving on SQLite took PenLog about a third of the plain store's time at each size. In the first sync the gap widened with the log, from three times to nearly eight.
+
+*The points at 100,000 are the ones in the table. The rest are medians of three runs, or the mean of two at 3,000. Redacting one record took about 4 ms in all the stores at every size, so it has no graph.*
+
+![Milliseconds on a Galaxy M16 to read everything on one thing the first time and again, at 3,000 and 100,000 records on log scales, for the plain store and PenLog on SQLite](https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-phone.png)
+
+*The phone was measured at two sizes, 3,000 and 100,000.*
+
 On the phone, saving one record and redacting take longer than in the plain store. The phone's storage answers so quickly that the extra pages PenLog writes for its indexes start to show. On the laptop, redacting one record takes about the same time in both. PenLog also takes about a quarter more room at this size, 148 MB against 115.
 
 I also put the plain store on a server, in Postgres behind PostgREST, and gave PenLog the same Postgres for its log.
