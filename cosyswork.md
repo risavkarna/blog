@@ -417,7 +417,7 @@ The libraries stop short of a finished app, and your plan should say who does th
 
 You write the screens. The starter's `live` runs a query again when its answer changes, so a screen has something to draw from. On a phone or in a browser you also write the storage behind `PeerStore`.
 
-You choose how devices reach each other. The starter's TCP connection works on one network, over a VPN or to a public address. To connect devices behind different routers, add `@cosys/piroh` and run a relay both can reach, such as `prelay`. So far I have tested it only between two devices on one machine. There is no browser transport yet, so a web app needs one written for it.
+You choose how devices reach each other. The starter's TCP connection works on one network, over a VPN or to a public address. To connect devices behind different routers, add `@cosys/piroh` and run a relay both can reach, such as `prelay`. So far I have tested it only between two devices on one machine. The libraries have no browser transport yet. The starter for phones and desktops syncs over WebSocket, which also works in a browser.
 
 If two devices are never on at the same time, somebody has to run the mailbox. The starter's is a small server that keeps letters on disk, which is enough for a group like this one. For a larger app there is `@cosys/mailbox`, with CouchDB behind it. It isn't a drop-in replacement: it speaks its own protocol, and your app reaches it through the mailbox clients in `@cosys/peer`. Neither one can read a letter, but both see who writes to whom, and either should sit behind HTTPS on the open internet.
 
@@ -425,27 +425,9 @@ The npm packages run on Node, Bun and Deno, and through a bundler such as Vite. 
 
 The example and the starter leave out things a real review system would want. There is no anonymous review: every report names its author's key. They carry the manuscript's hash but not the file, which `@cosys/peer` can send as an attachment. And an author who opens a paper to anyone will need a way to stop pairing with people who send junk.
 
-## Coming next: a starter for phones and desktops
+## A starter for phones and desktops
 
-We are working on a second starter pack, a monorepo for phone apps built with NativeScript and Solid 2.0. You will be able to write it in TypeScript or in ReactiveScript. On the desktop, the same UI core will run in Tauri 2.0.
-
-The monorepo will come already configured for the cosys framework, laws and batteries included.
-
-## Try it, and help us improve it
-
-This goes for the peer review app and for every library in the list above.
-
-Take a draft you were going to email around anyway, and review it in the app with two colleagues. Or pick the one library your own project needs and use it by itself, since none of them asks you to take the whole set.
-
-The app, the `@cosys` packages and the Rust crates are all in [one public repository](https://github.com/cosys-work/cosys). If the app loses a report, a library surprises you, or a skill tells your agent something wrong, please [open an issue](https://github.com/cosys-work/cosys/issues). Say which package it was and what you ran, and add the prompt if an agent was involved.
-
-[Pull requests](https://github.com/cosys-work/cosys/pulls) are welcome too, if you would like to do careful work with us. A good one fixes a single thing, comes with a test that fails without it, and says what you ran. For anything large, open an issue first so we can agree on the shape before you spend a weekend on it.
-
-If you want somewhere to start, the review app could use anonymous reports and a way to send the manuscript itself. Among the libraries, a browser transport for `@cosys/peer` is what I would love help with most.
-
-## Update: the starter with screens
-
-Here is the starter for phones and desktops that I mentioned above. Add `--ui` and you get a shared list that runs in a Tauri window on a computer, and in NativeScript's own views on Android and iOS.
+The second starter pack is a monorepo for apps with screens. Add `--ui` and you get a shared list that runs on Android and iOS in NativeScript's own views, and on a computer in a Tauri 2.0 window. Both draw from one core built on Solid 2.0. It comes configured for the cosys framework, with the laws and the batteries included: signed rows, pairing, sync, a relay and the tests that check them.
 
 ```sh
 npx cosyswork new my-list --ui        # screens in TypeScript
@@ -485,3 +467,15 @@ cosyswork skill and read the README first. Change packages/model/src/app.ts, the
 the screens, then the plain description in test/devices.ts, and keep `npm test`
 passing after each change.
 ```
+
+## Try it, and help us improve it
+
+This goes for the peer review app and for every library in the list above.
+
+Take a draft you were going to email around anyway, and review it in the app with two colleagues. Or pick the one library your own project needs and use it by itself, since none of them asks you to take the whole set.
+
+The app, the `@cosys` packages and the Rust crates are all in [one public repository](https://github.com/cosys-work/cosys). If the app loses a report, a library surprises you, or a skill tells your agent something wrong, please [open an issue](https://github.com/cosys-work/cosys/issues). Say which package it was and what you ran, and add the prompt if an agent was involved.
+
+[Pull requests](https://github.com/cosys-work/cosys/pulls) are welcome too, if you would like to do careful work with us. A good one fixes a single thing, comes with a test that fails without it, and says what you ran. For anything large, open an issue first so we can agree on the shape before you spend a weekend on it.
+
+If you want somewhere to start, the review app could use anonymous reports and a way to send the manuscript itself. Among the libraries, a browser transport for `@cosys/peer` is what I would love help with most.
