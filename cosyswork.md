@@ -233,7 +233,7 @@ Someone who passes on reports could also leave one out. In the starter every row
 
 ### The decision
 
-When is a review finished? No device can tell, because a report could still be on its way from someone who has been offline since Tuesday. I wrote about this kind of question in [The hidden geometry of absence](https://risav.dev/papers): a fact that depends on something not being there needs somebody to sign for it.
+No device can tell when a review is finished, because a report could still be on its way from someone who has been offline since Tuesday. I wrote about this kind of question in [The hidden geometry of absence](https://risav.dev/papers): a fact that depends on something not being there needs somebody to sign for it.
 
 So the society signs a decision, and the row names the reports it read:
 
@@ -357,9 +357,9 @@ You won't need all of these. The review app rests on `record`, `peer` and `crypt
 
 [`@cosys/meta`](https://jsr.io/@cosys/meta) is for finding out which answers your devices can reach on their own and which need someone to sign. "Which reports have I seen?" is the first sort, and "is the review finished?" is the second. It has a log that only grows and merges the same way everywhere. If you write a merge of your own, it tests the merge against the laws it has to keep, using generated data.
 
-[`@cosys/penlog`](https://jsr.io/@cosys/penlog) is a database for such a log. It keeps signed, encrypted records on SQLite, Postgres, RocksDB or DuckDB, and merges them in any order. A record can be redacted later by destroying its key, and it can give an AI agent read-only tools over the kinds and fields you choose. There is a Rust crate too, [`cosys-penlog`](https://crates.io/crates/cosys-penlog), and [a post about how it works](https://risav.dev/penlog).
+[`@cosys/penlog`](https://jsr.io/@cosys/penlog) is a database for such a log. It keeps signed, encrypted records on SQLite, Postgres, RocksDB or DuckDB, and merges them in any order. A record can be redacted later by destroying its key, and you can give an AI agent read-only tools for the kinds and fields you choose. There is a Rust crate too, [`cosys-penlog`](https://crates.io/crates/cosys-penlog), and [a post about how it works](https://risav.dev/penlog).
 
-[`@cosys/prismql`](https://jsr.io/@cosys/prismql) asks questions of that log and writes to it, with the operation names Prisma uses. It says whether an answer can still change, and a screen can subscribe to the latest version of something. Requests are typed JSON, so you can send one from another program.
+[`@cosys/prismql`](https://jsr.io/@cosys/prismql) asks questions of that log and writes to it, with the operation names Prisma uses. It tells you whether an answer can still change, and a screen can subscribe to the latest version of a record. Requests are typed JSON, so you can send one from another program.
 
 [`@cosys/cbor`](https://jsr.io/@cosys/cbor) turns a value into bytes, and the same value always gives the same bytes. You want that before you hash or sign something, because JSON can write one object in several ways. It is just as strict when reading: bytes that encode a value any other way are refused, and you can have a record refused if it holds a field your code didn't read. It carries CBOR.js unchanged and adds types. If your app only signs rows through `@cosys/peer`, you don't need to call it yourself.
 
@@ -395,7 +395,7 @@ You won't need all of these. The review app rests on `record`, `peer` and `crypt
 
 ### Query data on the device
 
-[`@cosys/datafusion`](https://jsr.io/@cosys/datafusion) runs SQL over tables you hand it from your own code. It helps when you need a join or a grouping that would be tedious to write in TypeScript, such as reports per reviewer per year. It only reads, so a query can't change anything. When you have many questions about the same rows, hand them over once as columns and it holds them between queries.
+[`@cosys/datafusion`](https://jsr.io/@cosys/datafusion) runs SQL over tables you hand it from your own code. It helps when you need a join or a grouping that would be tedious to write in TypeScript, such as reports per reviewer per year. It only reads, so a query can't change anything. If you have many questions about the same rows, you can hand them over once, as columns, and ask as often as you like.
 
 [`@cosys/parquet`](https://jsr.io/@cosys/parquet) reads a Parquet file on disk, and takes only the columns and rows you name. Reach for it when old records have been packed away into files, and hand what it reads to `@cosys/datafusion` when you want SQL. It reads whole numbers, decimals stored as floats, text, yes/no values and raw bytes. Dates and exact decimals aren't supported yet, so store those as text.
 

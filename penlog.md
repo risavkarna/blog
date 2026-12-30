@@ -13,7 +13,7 @@ A clinic's laptop and a patient's phone both hold the patient's readings. Each i
 
 Most databases make this hard, because a row is a place that gets overwritten. If both devices changed the same place, somebody has to decide whose change survives, and the loser's change is gone. PenLog is the database I have been building so that this question comes up as rarely as possible. You write in pen. A record is added once, signed by whoever wrote it, and never edited. A correction is another record that points at the first. Two devices that meet put their records together, and each ends up with all of them.
 
-PenLog 1.0 is out on npm and JSR, together with 1.0 of PrismQL, the library that asks it questions. Both are open source under Apache 2.0. This post introduces the database and walks through a first program with it, and after that come the measurements and the work I am doing next.
+PenLog 1.0 is out on npm and JSR, together with 1.0 of PrismQL, the library that asks it questions. Both are open source under Apache 2.0. We will go through why I built the database, write a first program with it, and then look at how fast it is and where I would like to take it.
 
 ```sh
 npm install @cosys/penlog @cosys/prismql @cosys/crypto zod
@@ -39,7 +39,7 @@ There are two implementations, in Rust and in TypeScript, held to the same test 
 
 ## A first program
 
-You need Node 22.13 or later, which brings its own SQLite, and any schema library that follows [Standard Schema](https://standardschema.dev). I use Zod here, which is why it is in the line above. A kind says what a record may hold, and its samples say what it should take and what it should refuse.
+You need Node 22.13 or later, which brings its own SQLite, and any schema library that follows [Standard Schema](https://standardschema.dev). I use Zod here. We start with a kind, which is a name for one sort of record together with the schema of its body. The samples are examples that the schema should accept or refuse.
 
 ```ts
 import { generateSigningKey, randomBytes } from '@cosys/crypto';
@@ -71,11 +71,11 @@ const { value, others } = await readings.latest('sensor:1');
 const { value: versions } = await readings.history('sensor:1');
 ```
 
-The log in `./data` is now encrypted and signed. `value` is the reading of 21 degrees, and `versions` has both, because the second one was added beside the first and points at it. If two devices correct the same reading while they are apart, `others` holds the versions that nobody has chosen between yet. PenLog shows you that the choice exists and leaves it to you.
+The log in `./data` is now encrypted and signed. `value` is the reading of 21 degrees, and `versions` has both, because we added the second one and left the first as it was. If two devices correct the same reading while they are apart, there will be two latest versions. PenLog then gives you one of them in `value` and the rest in `others`, and your app can show both and let a person choose.
 
-A screen would call `readings.watch`. It is told what to show at the start, and after that only what each save, sync or redaction changes.
+For a screen there is `readings.watch`, which first gives you everything there is to show, and after that only what a save, a sync or a redaction has changed.
 
-To share the log with a second device, push it to a mailbox and pull from there. `couchRemote` and `s3Remote` reach a real one, and `memoryRemote` is enough for a test:
+Now we add a second device. The first one pushes its log to a mailbox and the second pulls from there. In an app the mailbox would be on CouchDB or S3, through `couchRemote` or `s3Remote`. For a test we can use one in memory:
 
 ```ts
 import { encrypted, memoryRemote } from '@cosys/penlog';
@@ -98,9 +98,9 @@ await phone.accept(await log.keys([first]));
 (await phone.explain(first)).state; // 'open'
 ```
 
-The `door` is where your own rule goes: it gives a reason to turn a record away, or `null` to let it in. The tiles travel without the keys of their records, so the phone holds the reading and can't open it until somebody who may hand out the key does so. An app sends those keys over a channel of its own that keeps them secret.
+Your own rule about who may write goes into the `door`, which answers with a reason to turn a record away, or with `null` to let it in. The mailbox passes on the records without their keys. So the phone has the reading but cannot open it until the owner sends the key, and an app needs a secure channel of its own for that.
 
-`explain` is the call I use most when something looks wrong. When a record isn't there, it says why: its key hasn't come, it was redacted, it was refused, or nothing here has heard of it.
+We asked `explain` about a record whose key had not arrived. It answers in the same way for a record that was redacted or refused, or that this device has not heard of, so an app can tell its user why something is missing.
 
 ## Answers that say whether they can change
 
@@ -108,7 +108,7 @@ If a question can only gain rows as records arrive, its answer is safe to act on
 
 PenLog reads the plan of an SQL query before running it and works out which sort it is. A question that only grows is answered at once. For the others you can wait for a seal, which is a signed statement that the records up to some point are complete for this question, or you can take the answer marked as what is held so far.
 
-PrismQL makes the same distinction for the requests an app makes all day. It takes a schema and an open log, encrypted or plain, and gives you the operations that Prisma has:
+PrismQL makes the same distinction for everyday requests. You give it a schema and an open log, and write the requests much as you would for Prisma. Here the log has three readings:
 
 ```ts
 const db = clientOf(engine, ana.author);
@@ -126,9 +126,9 @@ await db.reading.aggregate({ _avg: { degrees: true }, asHeld: true });
 // as held: 29.67, from the 3 records in its cut
 ```
 
-A count comes back as "at least three", since more readings can only raise it. An average can go either way with the next reading, so PrismQL asks which of the two you want. The [README](https://www.npmjs.com/package/@cosys/prismql) shows how the engine is set up.
+The count comes back as "at least 3", since more readings can only raise it. An average can go up or down with the next reading. So PrismQL either waits until somebody signs that the readings are complete, or gives you the average of what this device has, if you ask for it with `asHeld`. The [README](https://www.npmjs.com/package/@cosys/prismql) shows how the engine is set up.
 
-Some things do change, such as the name of a station. A kind of record that is declared as versioned gets `update`, `updateMany` and `upsert`, which write a new version and leave the old one readable. It also gets `latest`, which you can await once or subscribe to:
+Some things do change, such as the name of a weather station. If you declare a kind of record as versioned, you can use `update`, `updateMany` and `upsert` on it. They write a new version, and you can still look up the old one. To get the current version you ask for `latest`, either once or as a subscription:
 
 ```ts
 const station = db.station.latest({ where: { entity: 'station:1' } });
@@ -137,7 +137,7 @@ const now = await station;
 const { unsubscribe } = station.subscribe((answer) => show(answer));
 ```
 
-After each change the query runs again, and you hear of it only if the answer is different. If you already have queries as Prisma's or Drizzle's JSON, PrismQL takes a good part of both and names whatever it leaves out. SQL goes through DataFusion, which `@cosys/datafusion` adds.
+The query runs again after each change, and `show` is called only when the answer is different. PrismQL also accepts a good part of Prisma's and Drizzle's own JSON, and it tells you by name what it does not support. For SQL you need [`@cosys/datafusion`](https://www.npmjs.com/package/@cosys/datafusion) as well.
 
 A settled answer can also be followed. After ten new records in a log of 100,000, the new rows of a join came in 4.6 ms, against 118 ms to ask the whole question again.
 
@@ -145,7 +145,7 @@ A settled answer can also be followed. After ten new records in a log of 100,000
 
 People have a right to have things about them deleted, and a log that never deletes sounds like a bad place for that. Each record is encrypted under its own key. To redact a record, its owner signs a new record that gives the key to nobody, and every device that receives it destroys its copy of the key. What it was about and what it said can no longer be read. What stays is that a record of this kind, by this author, existed.
 
-In the program above that is one call. Once the redaction has reached the mailbox, the phone destroys its copy of the key at its next pull:
+In our program we can redact the first reading. After the laptop has pushed again, the phone destroys its copy of the key when it next pulls:
 
 ```ts
 await log.redact([first], { stamp: Date.now() });
@@ -154,7 +154,7 @@ await log.redact([first], { stamp: Date.now() });
 // 'Its key was destroyed, so nobody can read it again.'
 ```
 
-Ending a record is a separate step from redacting it. An ended record, such as a visit entered for the wrong person, leaves the current answers and can still be found among the old versions. Somebody has to have asked for that, on administrative or legal grounds, so in PrismQL a deletion over PenLog has to name the request it answers. The request is a record too.
+Sometimes a record only has to be taken out of the current answers, for example when a visit was entered for the wrong person. That is a deletion in PrismQL, and the visit can still be found among the old versions. Since somebody must have asked for it, on administrative or legal grounds, the deletion has to name that request, and the request is a record as well.
 
 A device that hasn't synced can still read the record until it hears of the redaction. What someone has already read or copied elsewhere is out of reach, as it is for any database.
 
@@ -252,11 +252,11 @@ I measured this with the TypeScript version on the laptop, in encrypted SQLite f
 
 The first answer has to decrypt the records. PenLog can also keep the opened columns in a file of their own, encrypted under keys that go when a record in them is redacted, and the column "with copies" shows what that saves. Image tiles take up little more than their pixels. A single reading takes about 800 bytes, because each one is a record with its own signature and key, so a fast signal is better saved as stretches of many readings.
 
-A correction works for these bodies as it does for the others. Ask for `current: true` and a series, a search or an array leaves out what a later record replaced. Give it `asOf` as well, and it answers as it would have at that time.
+These bodies can be corrected like any other. With `current: true`, a question about them leaves out what a later record has replaced. If you add `asOf`, you get the answer as it was at that time.
 
 ## Letting an agent ask
 
-An assistant inside an app often needs to look things up, and I didn't want to hand it a connection to the database. `agentTools` makes a small set of read-only tools from a log. Each has a name, a description and a JSON Schema, which is what an MCP server or a model provider expects.
+An AI assistant inside an app often needs to look things up, and a full connection to the database would give it more than it needs. With `agentTools` we can make a few read-only tools from a log instead. They have the names, descriptions and JSON Schemas that an MCP server or a model provider expects.
 
 ```ts
 const tools = agentTools({
@@ -271,9 +271,9 @@ const tools = agentTools({
 });
 ```
 
-You choose the kinds and fields that the agent may see. With `entity` set, it can't ask about anything else. Every answer tells it whether a later record could change the result, and how many records were left out because they had been erased. Text inside a record can still try to give the agent orders, so be careful about what else that agent is allowed to do.
+This agent can see the degrees of one sensor and no other field or sensor. The answers also tell it whether a later record could change them. Text inside a record may still try to give the agent orders, so I would be careful about what else that agent is allowed to do.
 
-If a coding agent is writing your app, both packages come with a skill file that shows it how to use them.
+For coding agents, both packages include a skill file that explains how to use them.
 
 ## What it shares with the voting work
 
@@ -303,9 +303,9 @@ A join between two large tables on different machines still has to move data. Bu
 
 ## Where PenLog is going
 
-I want PenLog to be the one place an app keeps its records, from a test that holds a few in memory to a clinic's desk with years of them. What I am working on now, and what 1.0 doesn't have, is quick vector search when the vectors don't fit in memory and there is no Postgres beside the log. In one test I searched 100,000 vectors of 128 numbers with 8 MB of memory to work in. Finding the ten nearest took 94 ms, where going through all of them took 494. That was on a cloud machine with four cores and with vectors that form groups, as embeddings tend to. On random ones it was slower than going through them all. The same work splits large images into pieces, so that a small part can be opened by itself, and lets a question about a series read records that each hold a long stretch of it.
+I want PenLog to be the one place an app keeps its records, from a test that holds a few in memory to a clinic's desk with years of them. At the moment I am working on searches over more vectors than fit in memory, which in 1.0 need a Postgres with pgvector next to the log. In one test without it I searched 100,000 vectors of 128 numbers with 8 MB of memory to work in. Finding the ten nearest took 94 ms, and going through all of them took 494. That was on a cloud machine with four cores, and the vectors formed groups, as embeddings tend to. On random vectors it was slower than going through them all, so I am not sure yet how much it will help with real data.
 
-There are limits to know about before you build on it. Only one program at a time may have an encrypted log open. A signature proves which key wrote a record, so somebody who steals a key can write with it and redact what it owns. Your app has to decide how a stolen key is reported and refused, and I would settle that before putting sensitive records in.
+There are also limits that you should know about. Only one program at a time may have an encrypted log open. And a signature only shows which key wrote a record, so somebody who steals a key can write with it and redact the records that belong to it. I would work out how your app reports and refuses a stolen key before you put sensitive records in it.
 
 I am still working on speed too, starting with redaction and with single saves on a phone. Merging summaries and carrying formulas will take longer. If they hold up at scale, many machines could each work on the part of the data they hold and combine their answers the way two devices combine their logs now.
 
@@ -313,4 +313,4 @@ I am still working on speed too, starting with redaction and with single saves o
 
 The database is [`@cosys/penlog`](https://www.npmjs.com/package/@cosys/penlog) on npm and [JSR](https://jsr.io/@cosys/penlog), and the questions are in [`@cosys/prismql`](https://www.npmjs.com/package/@cosys/prismql). The Rust crate is [`cosys-penlog`](https://crates.io/crates/cosys-penlog), which has its own version number and is at 0.1. For something smaller, the `PenLog` in [`@cosys/meta`](https://www.npmjs.com/package/@cosys/meta) holds records in memory. With `@cosys/penlog` loaded, that same class opens a log on disk, and a program can move to it with its records as they are. [Building local-first apps with your agent](https://risav.dev/cosyswork) shows how it fits with our other published libraries.
 
-The source is in [one public repository](https://github.com/cosys-work/cosys) with the rest of them. If PenLog refuses something it should take, or an answer surprises you, please [open an issue](https://github.com/cosys-work/cosys/issues) and say what you ran. The reasoning all of this started from is in [Pens Without Erasers](https://risav.dev/pens).
+The source is in [one public repository](https://github.com/cosys-work/cosys) with the rest of them. If PenLog refuses something it should accept, or gives you an answer you did not expect, please [open an issue](https://github.com/cosys-work/cosys/issues) and say what you ran. The reasoning all of this started from is in [Pens Without Erasers](https://risav.dev/pens).
