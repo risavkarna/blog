@@ -23,6 +23,8 @@ Both are on npm and JSR, together with PrismQL, a library for querying them, and
 npm install @cosys/inq @cosys/prismql @cosys/crypto zod
 ```
 
+InQ 1.0 comes out with the next release of PenLog. Until then, install `@cosys/penlog` in its place and change `@cosys/inq` to `@cosys/penlog` in the imports. Everything the programs below import from it has the same name in both.
+
 ## Why I built it
 
 The idea is older than the code. In [Pens Without Erasers](https://risav.dev/pens) I argued that records written in pen converge on every machine, and that only a step which depends on something being absent needs a person to sign for it. [Tables in Ink, Data in Tiles](https://risav.dev/db) took that down to SQL and arrays. Both essays leaned on a small type called `PenLog` in our `@cosys/meta` library, which keeps its records in memory and can only append and merge.
