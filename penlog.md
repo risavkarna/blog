@@ -1,7 +1,7 @@
 ---
-title: "Introducing PenLog 1.0"
-seoTitle: "PenLog 1.0: an append-only database that syncs without agreement"
-seoDescription: "PenLog 1.0 is out. It keeps signed, encrypted records that are only ever added. How to build with it, how it forgets, how fast it is, and what comes next."
+title: "Introducing InQ and PenLog"
+seoTitle: "InQ and PenLog: an append-only database that syncs without agreement"
+seoDescription: "InQ is the stable database for developers, and PenLog is where its research happens. How to build with it, how it forgets, how fast it is, and what comes next."
 datePublished: 2026-12-30T12:00:00.000Z
 slug: penlog
 cover: https://raw.githubusercontent.com/risavkarna/blog/master/images/penlog-cover.png
@@ -11,12 +11,16 @@ tags: databases, local-first, distributed-systems, rust, typescript
 
 A clinic's laptop and a patient's phone both hold the patient's readings. Each is offline for part of the day, and each adds something while the other can't see it. When they meet again, one of them has to explain to the other what happened.
 
-Most databases make this hard, because a row is a place that gets overwritten. If both devices changed the same place, somebody has to decide whose change survives, and the loser's change is gone. PenLog is the database I have been building so that this question comes up as rarely as possible. You write in pen. A record is added once, signed by whoever wrote it, and never edited. A correction is another record that points at the first. Two devices that meet put their records together, and each ends up with all of them.
+Most databases make this hard, because a row is a place that gets overwritten. If both devices changed the same place, somebody has to decide whose change survives, and the loser's change is gone. I have been building a database so that this question comes up as rarely as possible. You write in pen. A record is added once, signed by whoever wrote it, and never edited. A correction is another record that points at the first. Two devices that meet put their records together, and each ends up with all of them.
 
-PenLog 1.0 is out on npm and JSR, together with 1.0 of PrismQL, the library for querying it. Both are open source under Apache 2.0. We will go through why I built the database, write a first program with it, and then look at how fast it is and where I would like to take it.
+It comes as two packages. InQ, as in ink and queries, is the stable database for developers. If you are building an app, this is the one to install, and the names and answers it starts with at 1.0 stay as they are until a 2.0. PenLog is the bleeding edge, for people who research databases or like to follow that work. New ideas are built and measured there first, and some of them change shape along the way. Once one has settled, it moves into InQ.
+
+InQ is built on PenLog and the two share one format, so either can open a log that the other wrote. What I say below about PenLog's insides and its speed therefore holds for an app on InQ too.
+
+Both are on npm and JSR, together with PrismQL, a library for querying them, and all are open source under Apache 2.0. We will go through why I built the database, write a first program with it, and then look at how fast it is and where I would like to take it.
 
 ```sh
-npm install @cosys/penlog @cosys/prismql @cosys/crypto zod
+npm install @cosys/inq @cosys/prismql @cosys/crypto zod
 ```
 
 ## Why I built it
@@ -43,8 +47,8 @@ You need Node 22.13 or later, which brings its own SQLite, and any schema librar
 
 ```ts
 import { generateSigningKey, randomBytes } from '@cosys/crypto';
-import { kind, records, signerOf } from '@cosys/penlog';
-import { openFolder } from '@cosys/penlog/node';
+import { kind, records, signerOf } from '@cosys/inq';
+import { openFolder } from '@cosys/inq/node';
 import { z } from 'zod';
 
 const Reading = kind('reading@1', {
@@ -78,7 +82,7 @@ For a screen there is `readings.watch`, which first gives you everything there i
 Now we add a second device. The first one pushes its log to a mailbox and the second pulls from there. In an app the mailbox would be on CouchDB or S3, through `couchRemote` or `s3Remote`. For a test we can use one in memory:
 
 ```ts
-import { encrypted, memoryRemote } from '@cosys/penlog';
+import { encrypted, memoryRemote } from '@cosys/inq';
 
 const bina = signerOf(generateSigningKey());
 const phone = await openFolder('./phone', {
@@ -256,7 +260,7 @@ These bodies can be corrected like any other. With `current: true`, a question a
 
 ## Letting an agent ask
 
-An AI assistant inside an app often needs to look things up, and a full connection to the database would give it more than it needs. With `agentTools` we can make a few read-only tools from a log instead. They have the names, descriptions and JSON Schemas that an MCP server or a model provider expects.
+An AI assistant inside an app often needs to look things up, and a full connection to the database would give it more than it needs. With `agentTools` from InQ we can make a few read-only tools from a log instead. They have the names, descriptions and JSON Schemas that an MCP server or a model provider expects.
 
 ```ts
 const tools = agentTools({
@@ -273,7 +277,7 @@ const tools = agentTools({
 
 This agent can see the degrees of one sensor and no other field or sensor. The answers also tell it whether a later record could change them. Text inside a record may still try to give the agent orders, so I would be careful about what else that agent is allowed to do.
 
-For coding agents, both packages include a skill file that explains how to use them.
+For coding agents, InQ, PenLog and PrismQL each include a skill file that explains how to use them.
 
 ## What it shares with the voting work
 
@@ -303,7 +307,7 @@ A join between two large tables on different machines still has to move data. Bu
 
 ## Where PenLog is going
 
-I want PenLog to be the one place an app keeps its records, from a test that holds a few in memory to a clinic's desk with years of them. At the moment I am working on searches over more vectors than fit in memory, which in 1.0 need a Postgres with pgvector next to the log. In one test without it I searched 100,000 vectors of 128 numbers with 8 MB of memory to work in. Finding the ten nearest took 94 ms, and going through all of them took 494. That was on a cloud machine with four cores, and the vectors formed groups, as embeddings tend to. On random vectors it was slower than going through them all, so I am not sure yet how much it will help with real data.
+I want InQ to be the one place an app keeps its records, from a test that holds a few in memory to a clinic's desk with years of them. The way there goes through PenLog. At the moment I am working on searches over more vectors than fit in memory, which for now need a Postgres with pgvector next to the log. In one test without it I searched 100,000 vectors of 128 numbers with 8 MB of memory to work in. Finding the ten nearest took 94 ms, and going through all of them took 494. That was on a cloud machine with four cores, and the vectors formed groups, as embeddings tend to. On random vectors it was slower than going through them all, so I am not sure yet how much it will help with real data.
 
 There are also limits that you should know about. Only one program at a time may have an encrypted log open. And a signature only shows which key wrote a record, so somebody who steals a key can write with it and redact the records that belong to it. I would work out how your app reports and refuses a stolen key before you put sensitive records in it.
 
@@ -311,6 +315,6 @@ I am still working on speed too, starting with redaction and with single saves o
 
 ## Try it
 
-The database is [`@cosys/penlog`](https://www.npmjs.com/package/@cosys/penlog) on npm and [JSR](https://jsr.io/@cosys/penlog). To query it, use [`@cosys/prismql`](https://www.npmjs.com/package/@cosys/prismql). The Rust crate is [`cosys-penlog`](https://crates.io/crates/cosys-penlog), which has its own version number and is at 0.3. For something smaller, the `PenLog` in [`@cosys/meta`](https://www.npmjs.com/package/@cosys/meta) holds records in memory. With `@cosys/penlog` loaded, that same class opens a log on disk, and a program can move to it with its records as they are. [Building local-first apps with your agent](https://risav.dev/cosyswork) shows how it fits with our other published libraries.
+To build an app, start with InQ, which is [`@cosys/inq`](https://www.npmjs.com/package/@cosys/inq) on npm and [JSR](https://jsr.io/@cosys/inq). To try the research, or take part in it, use PenLog, which is [`@cosys/penlog`](https://www.npmjs.com/package/@cosys/penlog) on npm and [JSR](https://jsr.io/@cosys/penlog). It has more in it, such as arrays, paths through links, and seals, and those may still change. To query either, use [`@cosys/prismql`](https://www.npmjs.com/package/@cosys/prismql). PenLog's Rust crate is [`cosys-penlog`](https://crates.io/crates/cosys-penlog), which has its own version number and is at 0.3. For something smaller, the `PenLog` in [`@cosys/meta`](https://www.npmjs.com/package/@cosys/meta) holds records in memory. With `@cosys/penlog` loaded, that same class opens a log on disk, and a program can move to it with its records as they are. [Building local-first apps with your agent](https://risav.dev/cosyswork) shows how it fits with our other published libraries.
 
-The source is in [one public repository](https://github.com/cosys-work/cosys) with the rest of them. If PenLog refuses something it should accept, or gives you an answer you did not expect, please [open an issue](https://github.com/cosys-work/cosys/issues) and say what you ran. The reasoning all of this started from is in [Pens Without Erasers](https://risav.dev/pens).
+The source is in [one public repository](https://github.com/cosys-work/cosys) with the rest of them. If InQ or PenLog refuses something it should accept, or gives you an answer you did not expect, please [open an issue](https://github.com/cosys-work/cosys/issues) and say what you ran. The reasoning all of this started from is in [Pens Without Erasers](https://risav.dev/pens).
